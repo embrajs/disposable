@@ -43,6 +43,27 @@ describe("scopeSet", () => {
     expect(fn).toHaveBeenCalledTimes(1);
   });
 
+  it("registers multiple items with deduplication via useAll()", () => {
+    const order: string[] = [];
+    const ss = scopeSet();
+    const fn = () => order.push("fn");
+    function* gen() {
+      yield fn;
+      yield () => order.push("gen");
+    }
+
+    ss.useAll([]);
+    expect(ss.size).toBe(0);
+
+    ss.useAll([fn, null, undefined, fn]);
+    ss.useAll(gen());
+    ss.useAll(new Set([{ [Symbol.dispose]: () => order.push("sym") }]).values());
+
+    expect(ss.size).toBe(3);
+    ss.dispose();
+    expect(order).toEqual(["fn", "gen", "sym"]);
+  });
+
   it("supports remove() and targeted flush(value)", () => {
     const ss = scopeSet();
     const fn1 = vi.fn();
@@ -132,6 +153,9 @@ describe("scopeSet", () => {
     expect(fn).not.toHaveBeenCalled();
 
     expect(() => ss.use(undefined)).toThrow(ReferenceError);
+    expect(() => ss.useAll([])).toThrow(ReferenceError);
+    expect(() => ss.useAll([fn])).toThrow(ReferenceError);
+    expect(fn).not.toHaveBeenCalled();
 
     const clean = vi.fn();
     expect(() => ss.adopt("x", clean)).toThrow(ReferenceError);

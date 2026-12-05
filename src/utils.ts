@@ -90,7 +90,7 @@ export function throwErrors(errors: unknown[] | undefined): void {
  * Shared factory helper for iterable-or-options scope constructors.
  * @internal
  */
-export function createIterableScope<T extends { use(v: DisposableLike | null | undefined): unknown }>(
+export function createIterableScope<T extends { useAll(v: Iterable<DisposableLike | null | undefined>): void }>(
   Ctor: new (options?: { name?: string }) => T,
   itemsOrOptions?: Iterable<DisposableLike | null | undefined> | { name?: string },
   maybeOptions?: { name?: string },
@@ -98,9 +98,7 @@ export function createIterableScope<T extends { use(v: DisposableLike | null | u
   const isIter = isFn((itemsOrOptions as Iterable<unknown> | undefined)?.[Symbol.iterator]);
   const s = new Ctor(isIter ? maybeOptions : (itemsOrOptions as { name?: string } | undefined));
   if (isIter) {
-    for (const item of itemsOrOptions as Iterable<DisposableLike | null | undefined>) {
-      s.use(item);
-    }
+    s.useAll(itemsOrOptions as Iterable<DisposableLike | null | undefined>);
   }
   return s;
 }

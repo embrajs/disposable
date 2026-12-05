@@ -44,6 +44,13 @@ class ScopeImpl extends ScopeBase implements Scope {
     return value;
   }
 
+  useAll(items: Iterable<DisposableLike | null | undefined>): void {
+    assertAlive(this);
+    for (const item of items) {
+      this.use(item);
+    }
+  }
+
   adopt<T>(value: T, onDispose: (value: T) => void): T {
     assertAlive(this);
     (this.items_ ??= []).push({ v: value, f: onDispose });

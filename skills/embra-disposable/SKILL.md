@@ -14,12 +14,12 @@ For exact TypeScript signatures and JSDoc, read `node_modules/@embra/disposable/
 
 All four scopes accept `() => void`, `{ dispose(): void }`, and `{ [Symbol.dispose](): void }`, and expose `use`, `adopt`, `flush`, `dispose`, `[Symbol.dispose]`, `disposed`, `size`, and `signal`.
 
-| Primitive                      | Use When                                                     | Key Behavior                                                                        |
-| ------------------------------ | ------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| `scope(items?, opts?)`         | Default ordered LIFO stack for modules, classes, or effects  | Ordered LIFO disposal. No `has`/`remove`.                                           |
-| `scopeSet(items?, opts?)`      | Dynamic collections needing deduplication or removal by ref  | Deduplicated by reference; supports `has(v)`, `remove(v)`, `flush(v?)`.             |
-| `scopeMap<K>(opts?)`           | Keyed refreshable resources (debounce, per-ID subscriptions) | Replacing a key disposes the old entry first; `use(key, null)` flushes `key`.       |
-| `scopeOne<T>(initial?, opts?)` | Single active slot (current connection, active timer)        | Setting a new entry disposes the previous one first; `current`, `is()`, `remove()`. |
+| Primitive                      | Use When                                                     | Key Behavior                                                                             |
+| ------------------------------ | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `scope(items?, opts?)`         | Default ordered LIFO stack for modules, classes, or effects  | Ordered LIFO disposal; `useAll(items)` registers an iterable. No `has`/`remove`.         |
+| `scopeSet(items?, opts?)`      | Dynamic collections needing deduplication or removal by ref  | Deduplicated by reference; supports `useAll(items)`, `has(v)`, `remove(v)`, `flush(v?)`. |
+| `scopeMap<K>(opts?)`           | Keyed refreshable resources (debounce, per-ID subscriptions) | Replacing a key disposes the old entry first; `use(key, null)` flushes `key`.            |
+| `scopeOne<T>(initial?, opts?)` | Single active slot (current connection, active timer)        | Setting a new entry disposes the previous one first; `current`, `is()`, `remove()`.      |
 
 ```ts
 import { scope, scopeMap, scopeOne, scopeSet } from "@embra/disposable";
@@ -109,6 +109,6 @@ console.log(tracker.format());
 
 ## 5. Design Contracts
 
-- **One-shot `dispose()` vs. `flush()`**: `dispose()` is irreversible and idempotent. Calling `use` or `adopt` on a disposed scope throws `ReferenceError` (with the original disposal stack trace in dev). Use `flush()` to clear and reuse a scope.
+- **One-shot `dispose()` vs. `flush()`**: `dispose()` is irreversible and idempotent. Calling `use`, `useAll`, or `adopt` on a disposed scope throws `ReferenceError` (with the original disposal stack trace in dev). Use `flush()` to clear and reuse a scope.
 - **Disposal order & error propagation**: `scope` disposes in LIFO order (`scopeSet` and `scopeMap` dispose in insertion order). Remaining resources still dispose if one throws; a single error rethrows directly and multiple errors throw `AggregateError`.
 - **`flush()` vs. `flush(key)`**: Only calling `flush()` with no arguments clears all entries; `scopeMap.flush(undefined)` and `scopeSet.flush(undefined)` target `undefined` without clearing other entries.

@@ -34,6 +34,13 @@ class ScopeSetImpl extends ScopeBase implements ScopeSet, MapScopeState<unknown>
     return value;
   }
 
+  useAll(items: Iterable<DisposableLike | null | undefined>): void {
+    assertAlive(this);
+    for (const item of items) {
+      this.use(item);
+    }
+  }
+
   adopt<T>(value: T, onDispose: (value: T) => void): T {
     assertAlive(this);
     if (!this.has(value)) {

@@ -100,7 +100,7 @@ import { scope } from "@embra/disposable";
 const s = scope([listen(window, "resize", onResize), listen(window, "scroll", onScroll)]);
 
 const ws = s.adopt(new WebSocket("wss://example.com"), (w) => w.close());
-s.use(() => console.log("cleaned up", ws.url));
+s.useAll([() => console.log("cleaned up", ws.url), () => console.log("done")]);
 
 s.dispose();
 ```
@@ -251,7 +251,7 @@ For async workflows or `beforeEach` / `afterEach` hooks, use `createLeakTracker(
 
 ## Design Contracts
 
-- **One-shot `dispose()` vs. `flush()`**: `dispose()` is irreversible and idempotent. Calling `use` or `adopt` after disposal throws `ReferenceError` (with the original disposal stack trace in development builds). Use `flush()` to clear entries while keeping the scope active.
+- **One-shot `dispose()` vs. `flush()`**: `dispose()` is irreversible and idempotent. Calling `use`, `useAll`, or `adopt` after disposal throws `ReferenceError` (with the original disposal stack trace in development builds). Use `flush()` to clear entries while keeping the scope active.
 - **Disposal order & error propagation**: `scope` disposes in LIFO order (`scopeSet` and `scopeMap` dispose in insertion order). Remaining resources still dispose if one throws. A single error is rethrown directly; multiple errors throw an `AggregateError`.
 - **Explicit ownership**: Keep scopes private (`#scope` or a closure) and expose only `dispose` / `[Symbol.dispose]`. `scope.dispose` is pre-bound and safe to pass directly to callbacks such as React `useEffect`.
 

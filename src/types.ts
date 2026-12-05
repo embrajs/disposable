@@ -86,6 +86,11 @@ export interface Scope extends BaseScope {
   use<T extends DisposableLike | null | undefined>(value: T): T;
 
   /**
+   * Register multiple disposable resources from an iterable (ignoring `null` / `undefined` entries).
+   */
+  useAll(items: Iterable<DisposableLike | null | undefined>): void;
+
+  /**
    * Register a non-disposable value with an explicit cleanup callback and return the value.
    */
   adopt<T>(value: T, onDispose: (value: T) => void): T;

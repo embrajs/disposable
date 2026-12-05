@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { scope } from "../src/index.ts";
+import { scope, toDisposable } from "../src/index.ts";
 import { setDevMode } from "./setup.ts";
 
 describe("scope", () => {
@@ -45,6 +45,33 @@ describe("scope", () => {
     s.dispose();
     expect(fn1).toHaveBeenCalledTimes(1);
     expect(fn2).toHaveBeenCalledTimes(1);
+  });
+
+  it("registers multiple items from iterables via useAll()", () => {
+    const order: string[] = [];
+    const s = scope();
+
+    const early = toDisposable(() => order.push("early"));
+    function* gen() {
+      yield () => order.push("gen1");
+      yield { dispose: () => order.push("gen2") };
+    }
+
+    expect(s.useAll([])).toBeUndefined();
+    expect(s.size).toBe(0);
+
+    s.useAll([() => order.push("fn"), null, undefined, { dispose: () => order.push("idisp") }, early]);
+    s.useAll(gen());
+    s.useAll(new Set([{ [Symbol.dispose]: () => order.push("sym") }]).values());
+
+    expect(s.size).toBe(6);
+
+    early();
+    expect(order).toEqual(["early"]);
+    expect(s.size).toBe(5);
+
+    s.dispose();
+    expect(order).toEqual(["early", "sym", "gen2", "gen1", "idisp", "fn"]);
   });
 
   it("works with TC39 using and detached dispose()", () => {
@@ -163,6 +190,9 @@ describe("scope", () => {
     expect(fn).not.toHaveBeenCalled();
 
     expect(() => s.use(null)).toThrow(ReferenceError);
+    expect(() => s.useAll([])).toThrow(ReferenceError);
+    expect(() => s.useAll([fn])).toThrow(ReferenceError);
+    expect(fn).not.toHaveBeenCalled();
 
     const adoptCleanup = vi.fn();
     expect(() => s.adopt(123, adoptCleanup)).toThrow(ReferenceError);
