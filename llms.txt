@@ -51,11 +51,11 @@ activeRoom.adopt(new WebSocket("wss://example.com/rooms/general"), (w) => w.clos
 import { scope } from "@embra/disposable";
 
 class App {
-  readonly #scope = scope({ name: "App" });
+  readonly #scope = scope();
   readonly dispose = this.#scope.dispose;
 
   fetchUser() {
-    const req = this.#scope.use(scope({ name: "FetchUser" }));
+    const req = this.#scope.use(scope());
     fetch("/api/user", { signal: req.signal });
     return req.dispose;
   }
@@ -69,7 +69,7 @@ All scopes, `toDisposable()`, `timeout()`, and `interval()` implement `[Symbol.d
 ```ts
 import { interval, scope, timeout, toDisposable } from "@embra/disposable";
 
-using s = scope({ name: "App" });
+using s = scope();
 s.use(timeout(() => console.log("once"), 1000)); // auto-detaches after firing
 s.use(interval(() => console.log("tick"), 500));
 
@@ -80,7 +80,7 @@ custom(); // runs cleanup and detaches from `s`
 ## 4. Debugging & Leak Detection (`@embra/disposable/debug`)
 
 - Designed for tests and AI agent diagnostics with zero production overhead (`trackLeaks` / `createLeakTracker` degrade to no-ops in production).
-- Pass `{ name }` on scopes for readable trees and disposal stack traces in development.
+- In development, scope names are lazily inferred from the enclosing class, function, or method when omitted; pass `{ name }` to override (e.g. for anonymous callbacks or dynamic labels).
 
 ```ts
 import { scope, scopeMap } from "@embra/disposable";
