@@ -12,7 +12,7 @@ For exact TypeScript signatures and JSDoc, read `node_modules/@embra/disposable/
 
 ## 1. Choosing the Right Scope
 
-All four scopes accept `() => void`, `{ dispose(): void }`, and `{ [Symbol.dispose](): void }`, and expose `use`, `adopt`, `flush`, `dispose`, `[Symbol.dispose]`, `disposed`, `size`, and `signal`.
+All four scopes accept `() => void`, `{ dispose(): void }`, and `{ [Symbol.dispose](): void }`, and expose `use`, `adopt`, `flush`, `dispose`, `[Symbol.dispose]`, `disposed`, `size`, and `signal` on the owned scope returned by their factories.
 
 | Primitive                      | Use When                                                     | Key Behavior                                                                             |
 | ------------------------------ | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
@@ -46,7 +46,8 @@ activeRoom.adopt(new WebSocket("wss://example.com/rooms/general"), (w) => w.clos
 
 ## 2. Ownership, Nesting & `AbortSignal`
 
-- Keep scopes private (`#scope` or closure) and expose only `dispose` / `[Symbol.dispose]`.
+- **Zero-cost ownership boundary (`OwnedScope`)**: `scope()`, `scopeSet()`, and `scopeMap()` return `OwnedScope` (`OwnedScope<Scope>`, `OwnedScope<ScopeSet>`, `OwnedScope<ScopeMap<K>>`). Passing a scope across boundaries typed as `Scope`, `ScopeSet`, or `ScopeMap` hides `dispose()`, `[Symbol.dispose]()`, and full `flush()` at the type level with zero runtime wrapper overhead (while `ScopeSet` / `ScopeMap` keep targeted `flush(value)` / `flush(key)`). `scopeOne()` returns `ScopeOne<T>` directly (always owned).
+- Keep owned scopes private (`#scope` or closure) and expose only `dispose` / `[Symbol.dispose]`, or expose a borrowed `Scope` when callers should register resources without controlling disposal.
 - `s.dispose` is pre-bound (`(this: void) => void`) and safe to pass detached (e.g. `return s.dispose` in React `useEffect` or `@embra/reactivity` `watch`).
 - `use(null)` / `use(undefined)` is a no-op on `scope`/`scopeSet`, and flushes the key/slot on `scopeMap`/`scopeOne`.
 - Nesting via `parent.use(child)` (or `parent.use(child.dispose)`) cascades parent disposal to children, and links them in `@embra/disposable/debug` trees even when the child scope is encapsulated behind a `.dispose` property. Use `toDisposable(fn)` when a self-completing resource or encapsulated class (`readonly dispose = toDisposable(this.#scope.dispose)`) should automatically detach from its containing scopes when disposed early. Use `timeout(fn, ms?)` / `interval(fn, ms?)` for managed timers that auto-detach when triggered or cancelled early. Use `scopeSet`, `scopeMap`, or `scopeOne` when entries need to be removed or replaced dynamically.

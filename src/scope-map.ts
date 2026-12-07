@@ -9,10 +9,10 @@ import {
   setMapEntry,
 } from "./core.ts";
 import { registerDevScope } from "./dev.ts";
-import type { DisposableLike, ScopeMap, ScopeOptions } from "./types.ts";
+import type { DisposableLike, OwnedScope, ScopeMap, ScopeOptions } from "./types.ts";
 import type { ScopeEntry } from "./utils.ts";
 
-class ScopeMapImpl<K> extends ScopeBase implements ScopeMap<K>, MapScopeState<K> {
+class ScopeMapImpl<K> extends ScopeBase implements OwnedScope<ScopeMap<K>>, MapScopeState<K> {
   items_?: Map<K, ScopeEntry> | null;
 
   constructor(options?: ScopeOptions) {
@@ -77,4 +77,4 @@ class ScopeMapImpl<K> extends ScopeBase implements ScopeMap<K>, MapScopeState<K>
 /**
  * Create a keyed refreshable disposal scope. Replacing an existing key disposes its previous resource first.
  */
-export const scopeMap = <K = unknown>(options?: ScopeOptions): ScopeMap<K> => new ScopeMapImpl<K>(options);
+export const scopeMap = <K = unknown>(options?: ScopeOptions): OwnedScope<ScopeMap<K>> => new ScopeMapImpl<K>(options);

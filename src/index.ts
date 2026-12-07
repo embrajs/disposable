@@ -10,6 +10,7 @@ export type {
   Disposer,
   IDisposable,
   ManagedDisposer,
+  OwnedScope,
   Scope,
   ScopeKind,
   ScopeMap,

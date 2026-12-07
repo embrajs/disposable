@@ -9,10 +9,10 @@ import {
   setMapEntry,
 } from "./core.ts";
 import { registerDevScope } from "./dev.ts";
-import type { DisposableLike, ScopeOptions, ScopeSet } from "./types.ts";
+import type { DisposableLike, OwnedScope, ScopeOptions, ScopeSet } from "./types.ts";
 import { createIterableScope, type ScopeEntry } from "./utils.ts";
 
-class ScopeSetImpl extends ScopeBase implements ScopeSet, MapScopeState<unknown> {
+class ScopeSetImpl extends ScopeBase implements OwnedScope<ScopeSet>, MapScopeState<unknown> {
   items_?: Map<unknown, ScopeEntry> | null;
 
   constructor(options?: ScopeOptions) {
@@ -71,11 +71,14 @@ class ScopeSetImpl extends ScopeBase implements ScopeSet, MapScopeState<unknown>
 /**
  * Create a deduplicated disposal scope keyed by resource reference.
  */
-export function scopeSet(options?: ScopeOptions): ScopeSet;
-export function scopeSet(items: Iterable<DisposableLike | null | undefined>, options?: ScopeOptions): ScopeSet;
+export function scopeSet(options?: ScopeOptions): OwnedScope<ScopeSet>;
+export function scopeSet(
+  items: Iterable<DisposableLike | null | undefined>,
+  options?: ScopeOptions,
+): OwnedScope<ScopeSet>;
 export function scopeSet(
   itemsOrOptions?: Iterable<DisposableLike | null | undefined> | ScopeOptions,
   maybeOptions?: ScopeOptions,
-): ScopeSet {
+): OwnedScope<ScopeSet> {
   return createIterableScope(ScopeSetImpl, itemsOrOptions, maybeOptions);
 }

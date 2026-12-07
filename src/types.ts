@@ -41,11 +41,11 @@ export interface ScopeOptions {
 export type ScopeKind = "scope" | "scopeSet" | "scopeMap" | "scopeOne";
 
 /**
- * Common interface shared by all disposal scopes.
+ * Common read-only lifecycle interface shared by all disposal scopes.
  */
-export interface BaseScope extends Disposable {
+export interface BaseScope {
   /**
-   * Whether this scope has been disposed (or moved).
+   * Whether this scope has been disposed.
    */
   readonly disposed: boolean;
 
@@ -58,7 +58,16 @@ export interface BaseScope extends Disposable {
    * Lazily created `AbortSignal` that aborts when this scope is disposed.
    */
   readonly signal: AbortSignal;
+}
 
+/**
+ * Lifecycle ownership controls (`dispose`, `[Symbol.dispose]`, and full `flush`) for a disposal scope.
+ *
+ * Creators of {@link scope}, {@link scopeSet}, and {@link scopeMap} receive an `OwnedScope`.
+ * Passing a scope across boundaries as {@link Scope}, {@link ScopeSet}, or {@link ScopeMap}
+ * hides disposal and bulk clearing at the type level with zero runtime wrapper overhead.
+ */
+export type OwnedScope<T extends BaseScope = Scope> = T & {
   /**
    * Dispose all managed resources and permanently close this scope.
    * Safe to pass detached (does not depend on `this`).
@@ -74,10 +83,13 @@ export interface BaseScope extends Disposable {
    * Dispose and clear all currently managed resources without closing this scope.
    */
   flush(): void;
-}
+};
 
 /**
  * An ordered (LIFO) disposal scope.
+ *
+ * Passing a scope as `Scope` hides `dispose()`, `[Symbol.dispose]()`, and `flush()` at the type level.
+ * See {@link OwnedScope} for the owned view returned by {@link scope}.
  */
 export interface Scope extends BaseScope {
   /**
@@ -98,6 +110,9 @@ export interface Scope extends BaseScope {
 
 /**
  * A deduplicated disposal scope keyed by resource reference.
+ *
+ * Passing a scope as `ScopeSet` hides `dispose()`, `[Symbol.dispose]()`, and full `flush()` at the type level
+ * while preserving targeted `flush(value)`. See {@link OwnedScope} for the owned view returned by {@link scopeSet}.
  */
 export interface ScopeSet extends Scope {
   /**
@@ -112,10 +127,6 @@ export interface ScopeSet extends Scope {
   remove(value: unknown): boolean;
 
   /**
-   * Dispose and clear all currently managed resources without closing this scope.
-   */
-  flush(): void;
-  /**
    * Dispose and remove a specific resource.
    */
   flush(value: unknown): void;
@@ -123,6 +134,9 @@ export interface ScopeSet extends Scope {
 
 /**
  * A keyed refreshable disposal scope. Replacing an existing key disposes its previous resource first.
+ *
+ * Passing a scope as `ScopeMap` hides `dispose()`, `[Symbol.dispose]()`, and full `flush()` at the type level
+ * while preserving targeted `flush(key)`. See {@link OwnedScope} for the owned view returned by {@link scopeMap}.
  */
 export interface ScopeMap<K = unknown> extends BaseScope {
   /**
@@ -159,10 +173,6 @@ export interface ScopeMap<K = unknown> extends BaseScope {
   remove(key: K): unknown;
 
   /**
-   * Dispose and clear all currently managed resources without closing this scope.
-   */
-  flush(): void;
-  /**
    * Dispose and remove the resource at `key`.
    */
   flush(key: K): void;
@@ -170,8 +180,10 @@ export interface ScopeMap<K = unknown> extends BaseScope {
 
 /**
  * A single-slot refreshable disposal scope. Setting a new resource disposes the previous one first.
+ *
+ * Always owned: includes `dispose()`, `[Symbol.dispose]()`, and `flush()` directly.
  */
-export interface ScopeOne<T = unknown> extends BaseScope {
+export interface ScopeOne<T = unknown> extends OwnedScope<BaseScope> {
   /**
    * `1` if a resource is currently held, otherwise `0`.
    */

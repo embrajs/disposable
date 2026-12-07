@@ -11,7 +11,7 @@ Explicit disposal scopes for predictable resource cleanup, built for AI agents.
 
 - **Works with any cleanup style**: Manage cleanup functions (`() => void`), `{ dispose() }`, TC39 `Disposable` (`using`), and raw resources (`adopt()`) through one API.
 - **Scope primitives for every pattern**: Ordered stacks (`scope`), deduplicated sets (`scopeSet`), keyed maps that dispose replaced entries (`scopeMap`), and single replaceable slots (`scopeOne`).
-- **Composable lifecycles**: Nest child scopes (including encapsulated classes exposing `.dispose`) with cascading disposal, and pass `scope.signal` directly to `AbortSignal`-aware APIs.
+- **Composable lifecycles & zero-cost ownership**: Nest child scopes (including encapsulated classes exposing `.dispose`) with cascading disposal, pass `scope.signal` directly to `AbortSignal`-aware APIs, and pass `OwnedScope` across module boundaries as `Scope` / `ScopeSet` / `ScopeMap` to hide `dispose()`, `[Symbol.dispose]()`, and full `flush()` with zero runtime overhead.
 - **AI-agent observability**: `@embra/disposable/debug` provides snapshots (`inspect`), deterministic plain-text scope trees (`formatTree`), and leak detection (`trackLeaks` / `createLeakTracker`), with zero production overhead.
 - **Small & tree-shakeable**: Compact pure ESM where each scope tree-shakes independently.
 
@@ -88,7 +88,7 @@ useEffect(() => {
 
 ## Core Primitives
 
-All four scopes accept cleanup functions `() => void`, `{ dispose(): void }`, and `{ [Symbol.dispose](): void }`, and expose `disposed`, `size`, `signal`, pre-bound `dispose`, `[Symbol.dispose]`, and `flush()`.
+All four scopes accept cleanup functions `() => void`, `{ dispose(): void }`, and `{ [Symbol.dispose](): void }`, and expose `disposed`, `size`, `signal`, pre-bound `dispose`, `[Symbol.dispose]`, and `flush()` on the owned scope returned by their factories. `scope()`, `scopeSet()`, and `scopeMap()` return `OwnedScope<T>`—passing them as `Scope`, `ScopeSet`, or `ScopeMap` hides `dispose()`, `[Symbol.dispose]()`, and full `flush()` at the type level without creating a runtime wrapper (`ScopeOne` is always owned).
 
 ### `scope(items?, options?)`
 
@@ -253,7 +253,7 @@ For async workflows or `beforeEach` / `afterEach` hooks, use `createLeakTracker(
 
 - **One-shot `dispose()` vs. `flush()`**: `dispose()` is irreversible and idempotent. Calling `use`, `useAll`, or `adopt` after disposal throws `ReferenceError` (with the original disposal stack trace in development builds). Use `flush()` to clear entries while keeping the scope active.
 - **Disposal order & error propagation**: `scope` disposes in LIFO order (`scopeSet` and `scopeMap` dispose in insertion order). Remaining resources still dispose if one throws. A single error is rethrown directly; multiple errors throw an `AggregateError`.
-- **Explicit ownership**: Keep scopes private (`#scope` or a closure) and expose only `dispose` / `[Symbol.dispose]`. `scope.dispose` is pre-bound and safe to pass directly to callbacks such as React `useEffect`.
+- **Explicit ownership (`OwnedScope`)**: Keep scopes private (`#scope` or a closure) and expose only `dispose` / `[Symbol.dispose]`, or pass a scope across boundaries as `Scope` / `ScopeSet` / `ScopeMap` to hide `dispose()`, `[Symbol.dispose]()`, and full `flush()` at the type level (`scope()`, `scopeSet()`, and `scopeMap()` return `OwnedScope`; `ScopeOne` is always owned). `scope.dispose` is pre-bound and safe to pass directly to callbacks such as React `useEffect`.
 
 ## Documentation
 

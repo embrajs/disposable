@@ -1,6 +1,6 @@
 import { assertAlive, flushScope, type OnDisposeHook, ScopeBase } from "./core.ts";
 import { clearDevChildren, linkDevValue, registerDevScope } from "./dev.ts";
-import type { DisposableLike, Scope, ScopeOptions } from "./types.ts";
+import type { DisposableLike, OwnedScope, ScopeOptions } from "./types.ts";
 import { createIterableScope, drainEntries, type ScopeEntry, SYM_ON_DISPOSE } from "./utils.ts";
 
 function drainArray(s: ScopeImpl): unknown[] | undefined {
@@ -14,7 +14,7 @@ function drainArray(s: ScopeImpl): unknown[] | undefined {
   }
 }
 
-class ScopeImpl extends ScopeBase implements Scope {
+class ScopeImpl extends ScopeBase implements OwnedScope {
   items_?: ScopeEntry[] | null;
 
   constructor(options?: ScopeOptions) {
@@ -65,11 +65,11 @@ class ScopeImpl extends ScopeBase implements Scope {
 /**
  * Create an ordered (LIFO) disposal scope.
  */
-export function scope(options?: ScopeOptions): Scope;
-export function scope(items: Iterable<DisposableLike | null | undefined>, options?: ScopeOptions): Scope;
+export function scope(options?: ScopeOptions): OwnedScope;
+export function scope(items: Iterable<DisposableLike | null | undefined>, options?: ScopeOptions): OwnedScope;
 export function scope(
   itemsOrOptions?: Iterable<DisposableLike | null | undefined> | ScopeOptions,
   maybeOptions?: ScopeOptions,
-): Scope {
+): OwnedScope {
   return createIterableScope(ScopeImpl, itemsOrOptions, maybeOptions);
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createLeakTracker, formatTree, inspect, trackLeaks } from "../src/debug/index.ts";
-import { type BaseScope, scope, scopeMap, scopeOne, scopeSet } from "../src/index.ts";
+import { type BaseScope, type OwnedScope, scope, scopeMap, scopeOne, scopeSet } from "../src/index.ts";
 import { setDevMode } from "./setup.ts";
 
 describe("debug", () => {
@@ -157,8 +157,8 @@ describe("debug", () => {
     expect(clean.leaks).toEqual([]);
     expect(clean.text).toBe("No leaked scopes.");
 
-    let leaked1: BaseScope | undefined;
-    let leaked2: BaseScope | undefined;
+    let leaked1: OwnedScope<BaseScope> | undefined;
+    let leaked2: OwnedScope<BaseScope> | undefined;
     const report = trackLeaks(() => {
       leaked1 = scope({ name: "LeakA" });
       leaked2 = scopeSet({ name: "LeakB" });
@@ -173,7 +173,7 @@ describe("debug", () => {
     leaked2?.dispose();
 
     // Single leak pluralization + createLeakTracker with using
-    let single: BaseScope | undefined;
+    let single: OwnedScope<BaseScope> | undefined;
     {
       using tracker = createLeakTracker();
       single = scope({ name: "Single" });
@@ -195,9 +195,6 @@ describe("debug", () => {
       disposed: false,
       size: 0,
       signal: new AbortController().signal,
-      dispose: () => {},
-      [Symbol.dispose]() {},
-      flush() {},
     };
 
     expect(inspect(s1).kind).toBe("unknown");
