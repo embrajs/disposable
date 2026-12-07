@@ -18,7 +18,7 @@ class ScopeMapImpl<K> extends ScopeBase implements OwnedScope<ScopeMap<K>>, MapS
   constructor(options?: ScopeOptions) {
     super(drainMap);
     if (__DEV__) {
-      registerDevScope(this, "scopeMap", options?.name);
+      registerDevScope(this, "scopeMap", options?.name, scopeMap, 5);
     }
   }
 

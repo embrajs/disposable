@@ -217,4 +217,129 @@ describe("debug", () => {
     s4.dispose();
     report.result.dispose();
   });
+
+  it("lazily infers caller names across classes, functions, and methods", () => {
+    class SearchBox {
+      readonly #s = scope();
+      readonly #set = scopeSet();
+      readonly #map = scopeMap();
+      readonly #one = scopeOne();
+
+      inspectAll() {
+        return [inspect(this.#s), inspect(this.#set), inspect(this.#map), inspect(this.#one)];
+      }
+
+      mount() {
+        return scope();
+      }
+
+      dispose() {
+        this.#s.dispose();
+        this.#set.dispose();
+        this.#map.dispose();
+        this.#one.dispose();
+      }
+    }
+
+    class SubSearchBox extends SearchBox {}
+
+    class CtorBox {
+      readonly s: OwnedScope<BaseScope>;
+      constructor() {
+        this.s = scope();
+      }
+    }
+
+    function createFeature() {
+      return scope();
+    }
+
+    const createArrow = () => scope();
+
+    const box = new SearchBox();
+    const [sSnap, setSnap, mapSnap, oneSnap] = box.inspectAll();
+    expect(sSnap.name).toBe("SearchBox");
+    expect(setSnap.name).toBe("SearchBox");
+    expect(mapSnap.name).toBe("SearchBox");
+    expect(oneSnap.name).toBe("SearchBox");
+
+    // Repeated inspect() hits cached name & createdAt
+    expect(box.inspectAll()[0].name).toBe("SearchBox");
+    expect(box.inspectAll()[0].createdAt).toBe(sSnap.createdAt);
+
+    const mounted = box.mount();
+    expect(inspect(mounted).name).toBe("SearchBox.mount");
+    mounted.dispose();
+    box.dispose();
+
+    // Subclass field uses definition-site class name
+    const sub = new SubSearchBox();
+    expect(sub.inspectAll()[0].name).toBe("SearchBox");
+    sub.dispose();
+
+    // Constructor-created scope
+    const ctorBox = new CtorBox();
+    expect(inspect(ctorBox.s).name).toBe("CtorBox");
+    ctorBox.s.dispose();
+
+    // Named function & arrow function
+    const fnScope = createFeature();
+    const arrowScope = createArrow();
+    expect(inspect(fnScope).name).toBe("createFeature");
+    expect(inspect(arrowScope).name).toBe("createArrow");
+
+    // Explicit name overrides inferred name
+    function namedWithExplicit() {
+      return scope({ name: "ExplicitName" });
+    }
+    const explicit = namedWithExplicit();
+    expect(inspect(explicit).name).toBe("ExplicitName");
+    explicit.dispose();
+
+    // Disposed error uses inferred name & lazily formatted disposedAt
+    fnScope.dispose();
+    expect(inspect(fnScope).disposedAt).toBeDefined();
+    expect(inspect(fnScope).disposedAt).toBe(inspect(fnScope).disposedAt);
+    expect(() => fnScope.use(() => {})).toThrow('Cannot use disposed scope "createFeature".');
+
+    arrowScope.dispose();
+  });
+
+  it("handles non-V8 stack fallbacks and unparseable frames", () => {
+    const origCapture = Error.captureStackTrace;
+    try {
+      // Fallback without Error.captureStackTrace
+      (Error as { captureStackTrace?: unknown }).captureStackTrace = undefined;
+      class FallbackBox {
+        readonly s = scope();
+        readonly m = scopeMap();
+      }
+      const fb = new FallbackBox();
+      expect(inspect(fb.s).name).toBe("FallbackBox");
+      expect(inspect(fb.m).name).toBe("FallbackBox");
+      fb.s.dispose();
+      fb.m.dispose();
+      expect(inspect(fb.s).disposedAt).toBeDefined();
+
+      // Synthetic stack formats via captureStackTrace stub
+      const mockStack = (stack: string) => {
+        Error.captureStackTrace = (err: { stack?: string }) => {
+          err.stack = stack;
+        };
+        const s = scope();
+        const name = inspect(s).name;
+        s.dispose();
+        return name;
+      };
+
+      expect(mockStack("Error\n    at <anonymous> (file.ts:1:1)")).toBeUndefined();
+      expect(mockStack("Error\n    at <instance_members_initializer> (file.ts:1:1)")).toBeUndefined();
+      expect(mockStack("Error")).toBeUndefined();
+      expect(mockStack("createWidget@https://example.com/app.js:10:2")).toBe("createWidget");
+      expect(mockStack("anonymous@https://example.com/app.js:10:2")).toBeUndefined();
+      expect(mockStack("@https://example.com/app.js:10:2")).toBeUndefined();
+    } finally {
+      Error.captureStackTrace = origCapture;
+    }
+  });
 });

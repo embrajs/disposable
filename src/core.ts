@@ -26,7 +26,7 @@ export const ScopeBase: new (drain: (s: any) => unknown[] | undefined) => ScopeB
         if (!this.disposed_) {
           this.disposed_ = true;
           if (__DEV__) {
-            markDevDisposed(this);
+            markDevDisposed(this, this.dispose);
           }
           const errors = drain(this);
           this.ctrl_?.abort();

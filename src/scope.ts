@@ -20,7 +20,7 @@ class ScopeImpl extends ScopeBase implements OwnedScope {
   constructor(options?: ScopeOptions) {
     super(drainArray);
     if (__DEV__) {
-      registerDevScope(this, "scope", options?.name);
+      registerDevScope(this, "scope", options?.name, scope, 6);
     }
   }
 

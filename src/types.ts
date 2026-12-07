@@ -30,6 +30,7 @@ export type DisposableLike = Disposer | Disposable | IDisposable;
 export interface ScopeOptions {
   /**
    * Optional human-readable label for diagnostics and `@embra/disposable/debug`.
+   * When omitted in development builds, lazily inferred from the enclosing class, function, or method when available.
    * Ignored in production builds.
    */
   name?: string;

@@ -18,7 +18,7 @@ class ScopeSetImpl extends ScopeBase implements OwnedScope<ScopeSet>, MapScopeSt
   constructor(options?: ScopeOptions) {
     super(drainMap);
     if (__DEV__) {
-      registerDevScope(this, "scopeSet", options?.name);
+      registerDevScope(this, "scopeSet", options?.name, scopeSet, 6);
     }
   }
 

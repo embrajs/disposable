@@ -7,11 +7,20 @@ import type { ScopeEntry } from "./utils.ts";
  */
 export interface DevScopeMeta {
   readonly kind: ScopeKind;
-  readonly name?: string;
+  readonly name: string | undefined;
   readonly createdAt: string;
-  disposedAt?: string;
+  readonly disposedAt: string | undefined;
   readonly children: Set<object>;
   readonly parents: Set<object>;
+}
+
+interface RawStack {
+  readonly err: { stack?: string };
+  readonly skip: number;
+}
+
+interface InternalDevScopeMeta extends DevScopeMeta {
+  disposedErr?: RawStack;
 }
 
 /**
@@ -37,11 +46,34 @@ export function getDevRegistry(): DevRegistry {
   });
 }
 
-function captureStack(): string {
-  const stack = new Error().stack as string;
+function captureRawStack(entryFn?: (...args: any[]) => unknown, fallbackSkip = 4): RawStack {
+  if (entryFn && typeof Error.captureStackTrace === "function") {
+    const err: { stack?: string } = {};
+    Error.captureStackTrace(err, entryFn);
+    return { err, skip: 1 };
+  }
+  return { err: new Error(), skip: fallbackSkip };
+}
+
+function formatStack(raw: RawStack): string {
+  const lines = (raw.err.stack as string).split("\n");
+  const start = lines[0].startsWith("Error") ? raw.skip : raw.skip - 1;
+  return lines.slice(start).join("\n");
+}
+
+function inferNameFromStack(stack: string): string | undefined {
   const lines = stack.split("\n");
-  // Drop "Error" header and internal frames inside this library
-  return lines.slice(3).join("\n");
+  const line = lines[0].includes("<instance_members_initializer>") ? lines[1] : lines[0];
+  if (!line) return undefined;
+  const v8 = /^\s*at (?:async )?(?:new )?([^\s(]+)(?: \[as [^\]]+\])? \(/.exec(line);
+  if (v8) {
+    return v8[1].includes("<") ? undefined : v8[1];
+  }
+  const jsc = /^([^\s@]+)@/.exec(line);
+  if (jsc) {
+    return jsc[1] === "anonymous" ? undefined : jsc[1];
+  }
+  return undefined;
 }
 
 function resolveDevScope(value: unknown): object | undefined {
@@ -53,15 +85,40 @@ function resolveDevScope(value: unknown): object | undefined {
 }
 
 /** @internal */
-export function registerDevScope(scope: { dispose: () => void }, kind: ScopeKind, name?: string): void {
+export function registerDevScope(
+  scope: { dispose: () => void },
+  kind: ScopeKind,
+  name?: string,
+  entryFn?: (...args: any[]) => unknown,
+  fallbackSkip?: number,
+): void {
   const { meta, byDispose, leakTrackers } = getDevRegistry();
-  meta.set(scope, {
+  const createdRaw = captureRawStack(entryFn, fallbackSkip);
+  let resolvedName: string | undefined = name;
+  let hasName = name !== undefined;
+  let resolvedCreatedAt: string | undefined;
+  let resolvedDisposedAt: string | undefined;
+
+  const entry: InternalDevScopeMeta = {
     kind,
-    name,
-    createdAt: captureStack(),
+    get name(): string | undefined {
+      if (!hasName) {
+        hasName = true;
+        resolvedName = inferNameFromStack(entry.createdAt);
+      }
+      return resolvedName;
+    },
+    get createdAt(): string {
+      return (resolvedCreatedAt ??= formatStack(createdRaw));
+    },
+    get disposedAt(): string | undefined {
+      return entry.disposedErr ? (resolvedDisposedAt ??= formatStack(entry.disposedErr)) : undefined;
+    },
     children: new Set(),
     parents: new Set(),
-  });
+  };
+
+  meta.set(scope, entry);
   byDispose.set(scope.dispose, scope);
   for (const tracker of leakTrackers) {
     tracker.add(scope);
@@ -78,11 +135,11 @@ export function aliasDevDispose(alias: () => void, target: () => void): void {
 }
 
 /** @internal */
-export function markDevDisposed(scope: object): void {
+export function markDevDisposed(scope: object, disposeFn?: () => void): void {
   const { meta, leakTrackers } = getDevRegistry();
-  const entry = meta.get(scope);
+  const entry = meta.get(scope) as InternalDevScopeMeta | undefined;
   if (entry) {
-    entry.disposedAt = captureStack();
+    entry.disposedErr = captureRawStack(disposeFn);
     for (const parent of entry.parents) {
       (meta.get(parent) as DevScopeMeta).children.delete(scope);
     }
@@ -99,8 +156,8 @@ export function linkDevValue(parent: object, value: unknown): void {
   if (child) {
     const { meta } = getDevRegistry();
     const parentMeta = meta.get(parent);
-    const childMeta = meta.get(child);
-    if (parentMeta && childMeta && childMeta.disposedAt === undefined) {
+    const childMeta = meta.get(child) as InternalDevScopeMeta | undefined;
+    if (parentMeta && childMeta && childMeta.disposedErr === undefined) {
       parentMeta.children.add(child);
       childMeta.parents.add(parent);
     }

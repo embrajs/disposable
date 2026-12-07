@@ -1,11 +1,17 @@
+<div align="center">
+
+<img width="96" height="96" src="https://raw.githubusercontent.com/embrajs/disposable/main/assets/logo.svg" alt="@embra/disposable">
+
 # @embra/disposable
+
+Explicit disposal scopes for predictable resource cleanup, built for AI agents.
 
 [![Docs](https://img.shields.io/badge/Docs-read-%23fdf9f5)](https://embrajs.github.io/disposable)
 [![Build Status](https://github.com/embrajs/disposable/actions/workflows/build.yml/badge.svg)](https://github.com/embrajs/disposable/actions/workflows/build.yml)
 [![npm-version](https://img.shields.io/npm/v/@embra/disposable.svg)](https://www.npmjs.com/package/@embra/disposable)
 [![Coverage Status](https://embrajs.github.io/disposable/coverage-badges/@embra/disposable.svg)](https://embrajs.github.io/disposable/coverage/)
 
-Explicit disposal scopes for predictable resource cleanup, built for AI agents.
+</div>
 
 ## Features
 
@@ -131,7 +137,7 @@ Keyed refreshable map. Setting an existing key disposes its previous entry first
 ```ts
 import { scopeMap } from "@embra/disposable";
 
-const timers = scopeMap<string>({ name: "autosave" });
+const timers = scopeMap<string>();
 
 function onFieldChange(field: string, value: string) {
   // Cancels any pending timeout for this field before scheduling a new one
@@ -172,8 +178,8 @@ Nesting a child scope (or any object/class exposing `.dispose`) with `parent.use
 ```ts
 import { scope } from "@embra/disposable";
 
-const app = scope({ name: "App" });
-const request = app.use(scope({ name: "FetchUser" }));
+const app = scope();
+const request = app.use(scope());
 
 fetch("/api/user", { signal: request.signal });
 
@@ -191,7 +197,7 @@ All scopes implement `[Symbol.dispose]`, so they work directly with `using` bloc
 import { scope } from "@embra/disposable";
 
 {
-  using s = scope({ name: "request" });
+  using s = scope();
   const ws = s.adopt(new WebSocket("wss://example.com"), (w) => w.close());
   s.use(() => console.log("closed", ws.url));
 } // `s` is automatically disposed when leaving the block
@@ -247,7 +253,7 @@ report.result.dispose();
 app.dispose();
 ```
 
-For async workflows or `beforeEach` / `afterEach` hooks, use `createLeakTracker()` (which also implements `Disposable`).
+For async workflows or `beforeEach` / `afterEach` hooks, use `createLeakTracker()` (which also implements `Disposable`). In development builds, scope names are lazily inferred from the enclosing class, function, or method when omitted; pass `{ name }` when you need an explicit label (such as in anonymous callbacks or dynamic instances).
 
 ## Design Contracts
 

@@ -6,6 +6,7 @@
   "excludeInternal": true,
   "excludePrivate": true,
   "excludeProtected": true,
+  "favicon": "./assets/logo.svg",
   "hideGenerator": true,
   "includeVersion": true,
   "out": "docs",

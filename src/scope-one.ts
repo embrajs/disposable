@@ -24,7 +24,7 @@ class ScopeOneImpl<T> extends ScopeBase implements ScopeOne<T> {
   constructor(options?: ScopeOptions) {
     super(drainOne);
     if (__DEV__) {
-      registerDevScope(this, "scopeOne", options?.name);
+      registerDevScope(this, "scopeOne", options?.name, scopeOne, 5);
     }
   }
 
