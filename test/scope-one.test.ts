@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { scopeOne } from "../src/index.ts";
+import { scopeOne } from "../src";
 
 describe("scopeOne", () => {
   it("manages a single refreshable slot across use and adopt", () => {

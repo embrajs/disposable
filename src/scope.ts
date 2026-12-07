@@ -1,7 +1,7 @@
-import { assertAlive, flushScope, type OnDisposeHook, ScopeBase } from "./core.ts";
-import { clearDevChildren, linkDevValue, registerDevScope } from "./dev.ts";
-import type { DisposableLike, OwnedScope, ScopeOptions } from "./types.ts";
-import { createIterableScope, drainEntries, type ScopeEntry, SYM_ON_DISPOSE } from "./utils.ts";
+import { assertAlive, flushScope, type OnDisposeHook, ScopeBase } from "./core";
+import { clearDevChildren, linkDevValue, registerDevScope } from "./dev";
+import type { DisposableLike, OwnedScope, ScopeOptions } from "./types";
+import { createIterableScope, drainEntries, type ScopeEntry, SYM_ON_DISPOSE } from "./utils";
 
 function drainArray(s: ScopeImpl): unknown[] | undefined {
   const items = s.items_;

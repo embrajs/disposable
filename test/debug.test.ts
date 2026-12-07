@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { createLeakTracker, formatTree, inspect, trackLeaks } from "../src/debug/index.ts";
-import { type BaseScope, type OwnedScope, scope, scopeMap, scopeOne, scopeSet } from "../src/index.ts";
-import { setDevMode } from "./setup.ts";
+import { type BaseScope, type OwnedScope, scope, scopeMap, scopeOne, scopeSet } from "../src";
+import { createLeakTracker, formatTree, inspect, trackLeaks } from "../src/debug";
+import { setDevMode } from "./setup";
 
 describe("debug", () => {
   it("inspects scopes and formats deterministic plain-text trees", () => {

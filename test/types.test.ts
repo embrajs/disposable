@@ -1,5 +1,4 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
-import { formatTree, inspect } from "../src/debug/index.ts";
 import {
   type BaseScope,
   type DisposableLike,
@@ -13,7 +12,8 @@ import {
   scopeMap,
   scopeOne,
   scopeSet,
-} from "../src/index.ts";
+} from "../src";
+import { formatTree, inspect } from "../src/debug";
 
 describe("OwnedScope type boundaries", () => {
   it("returns OwnedScope from scope, scopeSet, and scopeMap, and ScopeOne from scopeOne", () => {

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { formatTree } from "../src/debug/index.ts";
-import { scope, scopeMap, scopeOne, scopeSet, toDisposable } from "../src/index.ts";
-import { setDevMode } from "./setup.ts";
+import { scope, scopeMap, scopeOne, scopeSet, toDisposable } from "../src";
+import { formatTree } from "../src/debug";
+import { setDevMode } from "./setup";
 
 describe("toDisposable", () => {
   it("works standalone via call, .dispose(), and using, and is idempotent", () => {

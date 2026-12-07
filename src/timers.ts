@@ -1,5 +1,5 @@
-import { toDisposable } from "./to-disposable.ts";
-import type { ManagedDisposer } from "./types.ts";
+import { toDisposable } from "./to-disposable";
+import type { ManagedDisposer } from "./types";
 
 /**
  * Schedule a one-shot timer (`setTimeout`) returning a managed disposer that cancels the timer

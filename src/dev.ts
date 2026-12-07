@@ -1,5 +1,5 @@
-import type { ScopeKind } from "./types.ts";
-import type { ScopeEntry } from "./utils.ts";
+import type { ScopeKind } from "./types";
+import type { ScopeEntry } from "./utils";
 
 /**
  * Dev metadata attached to scopes when `__DEV__` is enabled.

@@ -1,9 +1,9 @@
-export { scope } from "./scope.ts";
-export { scopeMap } from "./scope-map.ts";
-export { scopeOne } from "./scope-one.ts";
-export { scopeSet } from "./scope-set.ts";
-export { interval, timeout } from "./timers.ts";
-export { toDisposable } from "./to-disposable.ts";
+export { scope } from "./scope";
+export { scopeMap } from "./scope-map";
+export { scopeOne } from "./scope-one";
+export { scopeSet } from "./scope-set";
+export { interval, timeout } from "./timers";
+export { toDisposable } from "./to-disposable";
 export type {
   BaseScope,
   DisposableLike,
@@ -17,5 +17,5 @@ export type {
   ScopeOne,
   ScopeOptions,
   ScopeSet,
-} from "./types.ts";
-export { dispose, isDisposable } from "./utils.ts";
+} from "./types";
+export { dispose, isDisposable } from "./utils";

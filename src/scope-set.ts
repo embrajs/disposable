@@ -7,10 +7,10 @@ import {
   removeMapEntry,
   ScopeBase,
   setMapEntry,
-} from "./core.ts";
-import { registerDevScope } from "./dev.ts";
-import type { DisposableLike, OwnedScope, ScopeOptions, ScopeSet } from "./types.ts";
-import { createIterableScope, type ScopeEntry } from "./utils.ts";
+} from "./core";
+import { registerDevScope } from "./dev";
+import type { DisposableLike, OwnedScope, ScopeOptions, ScopeSet } from "./types";
+import { createIterableScope, type ScopeEntry } from "./utils";
 
 class ScopeSetImpl extends ScopeBase implements OwnedScope<ScopeSet>, MapScopeState<unknown> {
   items_?: Map<unknown, ScopeEntry> | null;

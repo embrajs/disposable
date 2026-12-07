@@ -1,5 +1,5 @@
-import { type DevScopeMeta, getDevRegistry } from "../dev.ts";
-import type { BaseScope, ScopeKind } from "../types.ts";
+import { type DevScopeMeta, getDevRegistry } from "../dev";
+import type { BaseScope, ScopeKind } from "../types";
 
 /**
  * Snapshot of a disposal scope's state and active child scopes.

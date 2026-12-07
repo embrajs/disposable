@@ -1,7 +1,7 @@
-import { assertAlive, flushScope, type OnDisposeHook, ScopeBase } from "./core.ts";
-import { clearDevChildren, linkDevValue, registerDevScope, unlinkDevValue } from "./dev.ts";
-import type { DisposableLike, ScopeOne, ScopeOptions } from "./types.ts";
-import { disposeEntry, isDisposable, type ScopeEntry, SYM_ON_DISPOSE } from "./utils.ts";
+import { assertAlive, flushScope, type OnDisposeHook, ScopeBase } from "./core";
+import { clearDevChildren, linkDevValue, registerDevScope, unlinkDevValue } from "./dev";
+import type { DisposableLike, ScopeOne, ScopeOptions } from "./types";
+import { disposeEntry, isDisposable, type ScopeEntry, SYM_ON_DISPOSE } from "./utils";
 
 function drainOne<T>(s: ScopeOneImpl<T>): unknown[] | undefined {
   const entry = s.entry_;

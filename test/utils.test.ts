@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { dispose, isDisposable } from "../src/index.ts";
+import { dispose, isDisposable } from "../src";
 
 describe("utils", () => {
   describe("isDisposable", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { scope, scopeMap } from "../src/index.ts";
+import { scope, scopeMap } from "../src";
 
 describe("scopeMap", () => {
   it("replaces and flushes previous resource on same key", () => {

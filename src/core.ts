@@ -1,5 +1,5 @@
-import { clearDevChildren, getDevDisposedMessage, linkDevValue, markDevDisposed, unlinkDevValue } from "./dev.ts";
-import { disposeEntry, drainEntries, type ScopeEntry, SYM_DISPOSE, SYM_ON_DISPOSE, throwErrors } from "./utils.ts";
+import { clearDevChildren, getDevDisposedMessage, linkDevValue, markDevDisposed, unlinkDevValue } from "./dev";
+import { disposeEntry, drainEntries, type ScopeEntry, SYM_DISPOSE, SYM_ON_DISPOSE, throwErrors } from "./utils";
 
 /**
  * Minimal base class for all disposal scopes (shared public getters & `instanceof` identity).

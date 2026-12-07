@@ -1,4 +1,4 @@
-import type { DisposableLike, Disposer, IDisposable } from "./types.ts";
+import type { DisposableLike, Disposer, IDisposable } from "./types";
 
 /**
  * Standard `Symbol.dispose` with fallback to `Symbol.for("Symbol.dispose")` for older runtimes.

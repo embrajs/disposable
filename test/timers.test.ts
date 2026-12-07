@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { interval, scope, timeout } from "../src/index.ts";
+import { interval, scope, timeout } from "../src";
 
 describe("timers", () => {
   beforeEach(() => {

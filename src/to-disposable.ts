@@ -1,6 +1,6 @@
-import { aliasDevDispose } from "./dev.ts";
-import type { Disposer, ManagedDisposer } from "./types.ts";
-import { isFn, SYM_DISPOSE, SYM_ON_DISPOSE } from "./utils.ts";
+import { aliasDevDispose } from "./dev";
+import type { Disposer, ManagedDisposer } from "./types";
+import { isFn, SYM_DISPOSE, SYM_ON_DISPOSE } from "./utils";
 
 /**
  * Wrap a cleanup function into a managed disposer that is idempotent, pre-bound,

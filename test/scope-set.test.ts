@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { scope, scopeSet } from "../src/index.ts";
+import { scope, scopeSet } from "../src";
 
 describe("scopeSet", () => {
   it("deduplicates entries across use and adopt and disposes in insertion order", () => {

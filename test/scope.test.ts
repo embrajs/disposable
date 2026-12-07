@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { scope, toDisposable } from "../src/index.ts";
-import { setDevMode } from "./setup.ts";
+import { scope, toDisposable } from "../src";
+import { setDevMode } from "./setup";
 
 describe("scope", () => {
   it("disposes resources in LIFO order via use and adopt", () => {
