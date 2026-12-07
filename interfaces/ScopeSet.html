@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="IE=edge">
-    <title>ScopeSet | @embra/disposable - v0.1.3</title>
+    <title>ScopeSet | @embra/disposable - v0.1.4</title>
     <meta name="description" content="Documentation for @embra/disposable">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="../assets/style.css">
@@ -23,7 +23,7 @@
     </script>
     <header class="tsd-page-toolbar">
       <div class="tsd-toolbar-contents container">
-        <a href="../index.html" class="title">@embra/disposable - v0.1.3</a>
+        <a href="../index.html" class="title">@embra/disposable - v0.1.4</a>
         <div id="tsd-toolbar-links"></div>
         <button id="tsd-search-trigger" class="tsd-widget" aria-label="Search">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -65,6 +65,12 @@
         <section class="tsd-panel tsd-comment">
           <div class="tsd-comment tsd-typography">
             <p>A deduplicated disposal scope keyed by resource reference.</p>
+            <p>
+              Passing a scope as <code>ScopeSet</code> hides <code>dispose()</code>, <code>[Symbol.dispose]()</code>,
+              and full <code>flush()</code> at the type level while preserving targeted <code>flush(value)</code>. See
+              <a href="../types/OwnedScope.html" class="tsd-kind-type-alias">OwnedScope</a> for the owned view returned
+              by <a href="../functions/scopeSet.html" class="tsd-kind-function">scopeSet</a>.
+            </p>
           </div>
         </section>
         <div class="tsd-signature">
@@ -75,12 +81,7 @@
           ><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">AbortSignal</span
           ><span class="tsd-signature-symbol">;</span><br>    <a class="tsd-kind-property" href="#size">size</a
           ><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span
-          ><span class="tsd-signature-symbol">;</span><br>    <a class="tsd-kind-call-signature" href="#dispose-1"
-            >&quot;[dispose]&quot;</a
-          ><span class="tsd-signature-symbol">()</span><span class="tsd-signature-symbol">:</span>
-          <span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">;</span><br>    <a
-            class="tsd-kind-call-signature"
-            href="#adopt-1"
+          ><span class="tsd-signature-symbol">;</span><br>    <a class="tsd-kind-call-signature" href="#adopt-1"
             >adopt</a
           ><span class="tsd-signature-symbol">&lt;</span
           ><a class="tsd-signature-type tsd-kind-type-parameter" href="#adoptt">T</a
@@ -100,19 +101,7 @@
           <a class="tsd-signature-type tsd-kind-type-parameter" href="Scope.html#adoptt">T</a><span
             class="tsd-signature-symbol"
             >;</span
-          ><br>    <a class="tsd-kind-call-signature" href="#dispose-3">dispose</a
-          ><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">this</span
-          ><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span
-          ><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span>
-          <span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">;</span><br>    <a
-            class="tsd-kind-call-signature"
-            href="#flush-1"
-            >flush</a
-          ><span class="tsd-signature-symbol">()</span><span class="tsd-signature-symbol">:</span>
-          <span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">;</span><br>    <a
-            class="tsd-kind-call-signature"
-            href="#flush-2"
-            >flush</a
+          ><br>    <a class="tsd-kind-call-signature" href="#flush-1">flush</a
           ><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">value</span
           ><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">unknown</span
           ><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span>
@@ -160,7 +149,7 @@
           ><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span
           ><span class="tsd-signature-symbol">;</span><br><span class="tsd-signature-symbol">}</span>
         </div>
-        <section class="tsd-panel tsd-hierarchy" data-refl="164">
+        <section class="tsd-panel tsd-hierarchy" data-refl="154">
           <h4>Hierarchy (<a href="../hierarchy.html#ScopeSet">View Summary</a>)</h4>
           <ul class="tsd-hierarchy">
             <li class="tsd-hierarchy-item">
@@ -176,8 +165,8 @@
             <li>
               Defined in
               <a
-                href="https://github.com/embrajs/disposable/blob/ab27f4a52e078bcdb1cb5969d70ee606ba328822/src/types.ts#L102"
-                >src/types.ts:102</a
+                href="https://github.com/embrajs/disposable/blob/bfe364d5fb03cca3ceefd043579942467b3b88a6/src/types.ts#L117"
+                >src/types.ts:117</a
               >
             </li>
           </ul>
@@ -227,20 +216,10 @@
                     >
                   </h3>
                   <div class="tsd-index-list">
-                    <a href="#dispose" class="tsd-index-link"
-                      ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method">
-                        <use href="../assets/icons.svg#icon-2048"></use>
-                      </svg><span>[dispose]</span></a
-                    >
                     <a href="#adopt" class="tsd-index-link"
                       ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method">
                         <use href="../assets/icons.svg#icon-2048"></use>
                       </svg><span>adopt</span></a
-                    >
-                    <a href="#dispose-2" class="tsd-index-link"
-                      ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method">
-                        <use href="../assets/icons.svg#icon-2048"></use>
-                      </svg><span>dispose</span></a
                     >
                     <a href="#flush" class="tsd-index-link"
                       ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method">
@@ -298,14 +277,14 @@
                 <span class="tsd-kind-property">disposed</span><span class="tsd-signature-symbol">:</span>
                 <span class="tsd-signature-type">boolean</span>
               </div>
-              <div class="tsd-comment tsd-typography"><p>Whether this scope has been disposed (or moved).</p></div>
+              <div class="tsd-comment tsd-typography"><p>Whether this scope has been disposed.</p></div>
               <aside class="tsd-sources">
                 <p>Inherited from <a href="Scope.html">Scope</a>.<a href="Scope.html#disposed">disposed</a></p>
                 <ul>
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/disposable/blob/ab27f4a52e078bcdb1cb5969d70ee606ba328822/src/types.ts#L50"
+                      href="https://github.com/embrajs/disposable/blob/bfe364d5fb03cca3ceefd043579942467b3b88a6/src/types.ts#L50"
                       >src/types.ts:50</a
                     >
                   </li>
@@ -334,7 +313,7 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/disposable/blob/ab27f4a52e078bcdb1cb5969d70ee606ba328822/src/types.ts#L60"
+                      href="https://github.com/embrajs/disposable/blob/bfe364d5fb03cca3ceefd043579942467b3b88a6/src/types.ts#L60"
                       >src/types.ts:60</a
                     >
                   </li>
@@ -361,7 +340,7 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/disposable/blob/ab27f4a52e078bcdb1cb5969d70ee606ba328822/src/types.ts#L55"
+                      href="https://github.com/embrajs/disposable/blob/bfe364d5fb03cca3ceefd043579942467b3b88a6/src/types.ts#L55"
                       >src/types.ts:55</a
                     >
                   </li>
@@ -382,50 +361,6 @@
             </h2>
           </summary>
           <section>
-            <section class="tsd-panel tsd-member">
-              <h3 class="tsd-anchor-link" id="dispose">
-                <span>[dispose]</span
-                ><a href="#dispose" aria-label="Permalink" class="tsd-anchor-icon"
-                  ><svg viewBox="0 0 24 24" aria-hidden="true">
-                    <use href="../assets/icons.svg#icon-anchor"></use>
-                  </svg></a
-                >
-              </h3>
-              <ul class="tsd-signatures">
-                <li class="">
-                  <div class="tsd-signature tsd-anchor-link" id="dispose-1">
-                    <span class="tsd-kind-call-signature">&quot;[dispose]&quot;</span
-                    ><span class="tsd-signature-symbol">()</span><span class="tsd-signature-symbol">:</span>
-                    <span class="tsd-signature-type">void</span><a
-                      href="#dispose-1"
-                      aria-label="Permalink"
-                      class="tsd-anchor-icon"
-                      ><svg viewBox="0 0 24 24" aria-hidden="true">
-                        <use href="../assets/icons.svg#icon-anchor"></use>
-                      </svg></a
-                    >
-                  </div>
-                  <div class="tsd-description">
-                    <div class="tsd-comment tsd-typography">
-                      <p>Standard TC39 Explicit Resource Management hook (<code>using</code>).</p>
-                    </div>
-                    <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4>
-                    <aside class="tsd-sources">
-                      <p>Inherited from <a href="Scope.html">Scope</a>.<a href="Scope.html#dispose">[dispose]</a></p>
-                      <ul>
-                        <li>
-                          Defined in
-                          <a
-                            href="https://github.com/embrajs/disposable/blob/ab27f4a52e078bcdb1cb5969d70ee606ba328822/src/types.ts#L71"
-                            >src/types.ts:71</a
-                          >
-                        </li>
-                      </ul>
-                    </aside>
-                  </div>
-                </li>
-              </ul>
-            </section>
             <section class="tsd-panel tsd-member">
               <h3 class="tsd-anchor-link" id="adopt">
                 <span>adopt</span
@@ -506,65 +441,8 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/disposable/blob/ab27f4a52e078bcdb1cb5969d70ee606ba328822/src/types.ts#L96"
-                            >src/types.ts:96</a
-                          >
-                        </li>
-                      </ul>
-                    </aside>
-                  </div>
-                </li>
-              </ul>
-            </section>
-            <section class="tsd-panel tsd-member">
-              <h3 class="tsd-anchor-link" id="dispose-2">
-                <span>dispose</span
-                ><a href="#dispose-2" aria-label="Permalink" class="tsd-anchor-icon"
-                  ><svg viewBox="0 0 24 24" aria-hidden="true">
-                    <use href="../assets/icons.svg#icon-anchor"></use>
-                  </svg></a
-                >
-              </h3>
-              <ul class="tsd-signatures">
-                <li class="">
-                  <div class="tsd-signature tsd-anchor-link" id="dispose-3">
-                    <span class="tsd-kind-call-signature">dispose</span><span class="tsd-signature-symbol">(</span
-                    ><span class="tsd-kind-parameter">this</span><span class="tsd-signature-symbol">:</span>
-                    <span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">)</span
-                    ><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span
-                    ><a href="#dispose-3" aria-label="Permalink" class="tsd-anchor-icon"
-                      ><svg viewBox="0 0 24 24" aria-hidden="true">
-                        <use href="../assets/icons.svg#icon-anchor"></use>
-                      </svg></a
-                    >
-                  </div>
-                  <div class="tsd-description">
-                    <div class="tsd-comment tsd-typography">
-                      <p>
-                        Dispose all managed resources and permanently close this scope. Safe to pass detached (does not
-                        depend on <code>this</code>).
-                      </p>
-                    </div>
-                    <div class="tsd-parameters">
-                      <h4 class="tsd-parameters-title">Parameters</h4>
-                      <ul class="tsd-parameter-list">
-                        <li>
-                          <span
-                            ><span class="tsd-kind-parameter">this</span>:
-                            <span class="tsd-signature-type">void</span></span
-                          >
-                        </li>
-                      </ul>
-                    </div>
-                    <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4>
-                    <aside class="tsd-sources">
-                      <p>Inherited from <a href="Scope.html">Scope</a>.<a href="Scope.html#dispose-2">dispose</a></p>
-                      <ul>
-                        <li>
-                          Defined in
-                          <a
-                            href="https://github.com/embrajs/disposable/blob/ab27f4a52e078bcdb1cb5969d70ee606ba328822/src/types.ts#L66"
-                            >src/types.ts:66</a
+                            href="https://github.com/embrajs/disposable/blob/bfe364d5fb03cca3ceefd043579942467b3b88a6/src/types.ts#L108"
+                            >src/types.ts:108</a
                           >
                         </li>
                       </ul>
@@ -585,40 +463,11 @@
               <ul class="tsd-signatures">
                 <li class="">
                   <div class="tsd-signature tsd-anchor-link" id="flush-1">
-                    <span class="tsd-kind-call-signature">flush</span><span class="tsd-signature-symbol">()</span
-                    ><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span
-                    ><a href="#flush-1" aria-label="Permalink" class="tsd-anchor-icon"
-                      ><svg viewBox="0 0 24 24" aria-hidden="true">
-                        <use href="../assets/icons.svg#icon-anchor"></use>
-                      </svg></a
-                    >
-                  </div>
-                  <div class="tsd-description">
-                    <div class="tsd-comment tsd-typography">
-                      <p>Dispose and clear all currently managed resources without closing this scope.</p>
-                    </div>
-                    <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4>
-                    <aside class="tsd-sources">
-                      <p>Overrides <a href="Scope.html">Scope</a>.<a href="Scope.html#flush">flush</a></p>
-                      <ul>
-                        <li>
-                          Defined in
-                          <a
-                            href="https://github.com/embrajs/disposable/blob/ab27f4a52e078bcdb1cb5969d70ee606ba328822/src/types.ts#L117"
-                            >src/types.ts:117</a
-                          >
-                        </li>
-                      </ul>
-                    </aside>
-                  </div>
-                </li>
-                <li class="">
-                  <div class="tsd-signature tsd-anchor-link" id="flush-2">
                     <span class="tsd-kind-call-signature">flush</span><span class="tsd-signature-symbol">(</span
                     ><span class="tsd-kind-parameter">value</span><span class="tsd-signature-symbol">:</span>
                     <span class="tsd-signature-type">unknown</span><span class="tsd-signature-symbol">)</span
                     ><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">void</span
-                    ><a href="#flush-2" aria-label="Permalink" class="tsd-anchor-icon"
+                    ><a href="#flush-1" aria-label="Permalink" class="tsd-anchor-icon"
                       ><svg viewBox="0 0 24 24" aria-hidden="true">
                         <use href="../assets/icons.svg#icon-anchor"></use>
                       </svg></a
@@ -639,13 +488,12 @@
                     </div>
                     <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4>
                     <aside class="tsd-sources">
-                      <p>Overrides Scope.flush</p>
                       <ul>
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/disposable/blob/ab27f4a52e078bcdb1cb5969d70ee606ba328822/src/types.ts#L121"
-                            >src/types.ts:121</a
+                            href="https://github.com/embrajs/disposable/blob/bfe364d5fb03cca3ceefd043579942467b3b88a6/src/types.ts#L132"
+                            >src/types.ts:132</a
                           >
                         </li>
                       </ul>
@@ -697,8 +545,8 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/disposable/blob/ab27f4a52e078bcdb1cb5969d70ee606ba328822/src/types.ts#L106"
-                            >src/types.ts:106</a
+                            href="https://github.com/embrajs/disposable/blob/bfe364d5fb03cca3ceefd043579942467b3b88a6/src/types.ts#L121"
+                            >src/types.ts:121</a
                           >
                         </li>
                       </ul>
@@ -751,8 +599,8 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/disposable/blob/ab27f4a52e078bcdb1cb5969d70ee606ba328822/src/types.ts#L112"
-                            >src/types.ts:112</a
+                            href="https://github.com/embrajs/disposable/blob/bfe364d5fb03cca3ceefd043579942467b3b88a6/src/types.ts#L127"
+                            >src/types.ts:127</a
                           >
                         </li>
                       </ul>
@@ -840,8 +688,8 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/disposable/blob/ab27f4a52e078bcdb1cb5969d70ee606ba328822/src/types.ts#L86"
-                            >src/types.ts:86</a
+                            href="https://github.com/embrajs/disposable/blob/bfe364d5fb03cca3ceefd043579942467b3b88a6/src/types.ts#L98"
+                            >src/types.ts:98</a
                           >
                         </li>
                       </ul>
@@ -908,8 +756,8 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/disposable/blob/ab27f4a52e078bcdb1cb5969d70ee606ba328822/src/types.ts#L91"
-                            >src/types.ts:91</a
+                            href="https://github.com/embrajs/disposable/blob/bfe364d5fb03cca3ceefd043579942467b3b88a6/src/types.ts#L103"
+                            >src/types.ts:103</a
                           >
                         </li>
                       </ul>
@@ -982,18 +830,10 @@
                   >Methods
                 </summary>
                 <div>
-                  <a href="#dispose"
-                    ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method">
-                      <use href="../assets/icons.svg#icon-2048"></use>
-                    </svg><span>[dispose]</span></a
-                  ><a href="#adopt"
+                  <a href="#adopt"
                     ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method">
                       <use href="../assets/icons.svg#icon-2048"></use>
                     </svg><span>adopt</span></a
-                  ><a href="#dispose-2"
-                    ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method">
-                      <use href="../assets/icons.svg#icon-2048"></use>
-                    </svg><span>dispose</span></a
                   ><a href="#flush"
                     ><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method">
                       <use href="../assets/icons.svg#icon-2048"></use>
@@ -1022,7 +862,7 @@
         </div>
         <div class="site-menu">
           <nav class="tsd-navigation">
-            <a href="../modules.html">@embra/disposable - v0.1.3</a>
+            <a href="../modules.html">@embra/disposable - v0.1.4</a>
             <ul class="tsd-small-nested-navigation" id="tsd-nav-container">
               <li>Loading...</li>
             </ul>

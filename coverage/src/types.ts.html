@@ -281,7 +281,31 @@
 <a name='L205'></a><a href='#L205'>205</a>
 <a name='L206'></a><a href='#L206'>206</a>
 <a name='L207'></a><a href='#L207'>207</a>
-<a name='L208'></a><a href='#L208'>208</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L208'></a><a href='#L208'>208</a>
+<a name='L209'></a><a href='#L209'>209</a>
+<a name='L210'></a><a href='#L210'>210</a>
+<a name='L211'></a><a href='#L211'>211</a>
+<a name='L212'></a><a href='#L212'>212</a>
+<a name='L213'></a><a href='#L213'>213</a>
+<a name='L214'></a><a href='#L214'>214</a>
+<a name='L215'></a><a href='#L215'>215</a>
+<a name='L216'></a><a href='#L216'>216</a>
+<a name='L217'></a><a href='#L217'>217</a>
+<a name='L218'></a><a href='#L218'>218</a>
+<a name='L219'></a><a href='#L219'>219</a>
+<a name='L220'></a><a href='#L220'>220</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -531,11 +555,11 @@ export interface ScopeOptions {
 export type ScopeKind = "scope" | "scopeSet" | "scopeMap" | "scopeOne";
 &nbsp;
 /**
- * Common interface shared by all disposal scopes.
+ * Common read-only lifecycle interface shared by all disposal scopes.
  */
-export interface BaseScope extends Disposable {
+export interface BaseScope {
   /**
-   * Whether this scope has been disposed (or moved).
+   * Whether this scope has been disposed.
    */
   readonly disposed: boolean;
 &nbsp;
@@ -548,7 +572,16 @@ export interface BaseScope extends Disposable {
    * Lazily created `AbortSignal` that aborts when this scope is disposed.
    */
   readonly signal: AbortSignal;
+}
 &nbsp;
+/**
+ * Lifecycle ownership controls (`dispose`, `[Symbol.dispose]`, and full `flush`) for a disposal scope.
+ *
+ * Creators of {@link scope}, {@link scopeSet}, and {@link scopeMap} receive an `OwnedScope`.
+ * Passing a scope across boundaries as {@link Scope}, {@link ScopeSet}, or {@link ScopeMap}
+ * hides disposal and bulk clearing at the type level with zero runtime wrapper overhead.
+ */
+export type OwnedScope&lt;T extends BaseScope = Scope&gt; = T &amp; {
   /**
    * Dispose all managed resources and permanently close this scope.
    * Safe to pass detached (does not depend on `this`).
@@ -564,10 +597,13 @@ export interface BaseScope extends Disposable {
    * Dispose and clear all currently managed resources without closing this scope.
    */
   flush(): void;
-}
+};
 &nbsp;
 /**
  * An ordered (LIFO) disposal scope.
+ *
+ * Passing a scope as `Scope` hides `dispose()`, `[Symbol.dispose]()`, and `flush()` at the type level.
+ * See {@link OwnedScope} for the owned view returned by {@link scope}.
  */
 export interface Scope extends BaseScope {
   /**
@@ -588,6 +624,9 @@ export interface Scope extends BaseScope {
 &nbsp;
 /**
  * A deduplicated disposal scope keyed by resource reference.
+ *
+ * Passing a scope as `ScopeSet` hides `dispose()`, `[Symbol.dispose]()`, and full `flush()` at the type level
+ * while preserving targeted `flush(value)`. See {@link OwnedScope} for the owned view returned by {@link scopeSet}.
  */
 export interface ScopeSet extends Scope {
   /**
@@ -602,10 +641,6 @@ export interface ScopeSet extends Scope {
   remove(value: unknown): boolean;
 &nbsp;
   /**
-   * Dispose and clear all currently managed resources without closing this scope.
-   */
-  flush(): void;
-  /**
    * Dispose and remove a specific resource.
    */
   flush(value: unknown): void;
@@ -613,6 +648,9 @@ export interface ScopeSet extends Scope {
 &nbsp;
 /**
  * A keyed refreshable disposal scope. Replacing an existing key disposes its previous resource first.
+ *
+ * Passing a scope as `ScopeMap` hides `dispose()`, `[Symbol.dispose]()`, and full `flush()` at the type level
+ * while preserving targeted `flush(key)`. See {@link OwnedScope} for the owned view returned by {@link scopeMap}.
  */
 export interface ScopeMap&lt;K = unknown&gt; extends BaseScope {
   /**
@@ -649,10 +687,6 @@ export interface ScopeMap&lt;K = unknown&gt; extends BaseScope {
   remove(key: K): unknown;
 &nbsp;
   /**
-   * Dispose and clear all currently managed resources without closing this scope.
-   */
-  flush(): void;
-  /**
    * Dispose and remove the resource at `key`.
    */
   flush(key: K): void;
@@ -660,8 +694,10 @@ export interface ScopeMap&lt;K = unknown&gt; extends BaseScope {
 &nbsp;
 /**
  * A single-slot refreshable disposal scope. Setting a new resource disposes the previous one first.
+ *
+ * Always owned: includes `dispose()`, `[Symbol.dispose]()`, and `flush()` directly.
  */
-export interface ScopeOne&lt;T = unknown&gt; extends BaseScope {
+export interface ScopeOne&lt;T = unknown&gt; extends OwnedScope&lt;BaseScope&gt; {
   /**
    * `1` if a resource is currently held, otherwise `0`.
    */
@@ -702,7 +738,7 @@ export interface ScopeOne&lt;T = unknown&gt; extends BaseScope {
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-06T09:56:19.839Z
+                at 2026-12-07T02:39:43.702Z
             </div>
         <script src="../prettify.js"></script>
         <script>

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="IE=edge">
-    <title>ScopeOne | @embra/disposable - v0.1.3</title>
+    <title>ScopeOne | @embra/disposable - v0.1.4</title>
     <meta name="description" content="Documentation for @embra/disposable">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="../assets/style.css">
@@ -23,7 +23,7 @@
     </script>
     <header class="tsd-page-toolbar">
       <div class="tsd-toolbar-contents container">
-        <a href="../index.html" class="title">@embra/disposable - v0.1.3</a>
+        <a href="../index.html" class="title">@embra/disposable - v0.1.4</a>
         <div id="tsd-toolbar-links"></div>
         <button id="tsd-search-trigger" class="tsd-widget" aria-label="Search">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
@@ -65,6 +65,10 @@
         <section class="tsd-panel tsd-comment">
           <div class="tsd-comment tsd-typography">
             <p>A single-slot refreshable disposal scope. Setting a new resource disposes the previous one first.</p>
+            <p>
+              Always owned: includes <code>dispose()</code>, <code>[Symbol.dispose]()</code>, and
+              <code>flush()</code> directly.
+            </p>
           </div>
         </section>
         <div class="tsd-signature">
@@ -162,11 +166,14 @@
             </li>
           </ul>
         </section>
-        <section class="tsd-panel tsd-hierarchy" data-refl="132">
+        <section class="tsd-panel tsd-hierarchy" data-refl="122">
           <h4>Hierarchy (<a href="../hierarchy.html#ScopeOne">View Summary</a>)</h4>
           <ul class="tsd-hierarchy">
             <li class="tsd-hierarchy-item">
-              <a href="BaseScope.html" class="tsd-signature-type tsd-kind-interface">BaseScope</a>
+              <a href="../types/OwnedScope.html" class="tsd-signature-type tsd-kind-type-alias">OwnedScope</a
+              ><span class="tsd-signature-symbol">&lt;</span
+              ><a href="BaseScope.html" class="tsd-signature-type tsd-kind-interface">BaseScope</a
+              ><span class="tsd-signature-symbol">&gt;</span>
               <ul class="tsd-hierarchy">
                 <li class="tsd-hierarchy-item"><span class="tsd-hierarchy-target">ScopeOne</span></li>
               </ul>
@@ -178,8 +185,8 @@
             <li>
               Defined in
               <a
-                href="https://github.com/embrajs/disposable/blob/ab27f4a52e078bcdb1cb5969d70ee606ba328822/src/types.ts#L174"
-                >src/types.ts:174</a
+                href="https://github.com/embrajs/disposable/blob/bfe364d5fb03cca3ceefd043579942467b3b88a6/src/types.ts#L186"
+                >src/types.ts:186</a
               >
             </li>
           </ul>
@@ -309,8 +316,8 @@
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/disposable/blob/ab27f4a52e078bcdb1cb5969d70ee606ba328822/src/types.ts#L183"
-                      >src/types.ts:183</a
+                      href="https://github.com/embrajs/disposable/blob/bfe364d5fb03cca3ceefd043579942467b3b88a6/src/types.ts#L195"
+                      >src/types.ts:195</a
                     >
                   </li>
                 </ul>
@@ -329,16 +336,14 @@
                 <span class="tsd-kind-property">disposed</span><span class="tsd-signature-symbol">:</span>
                 <span class="tsd-signature-type">boolean</span>
               </div>
-              <div class="tsd-comment tsd-typography"><p>Whether this scope has been disposed (or moved).</p></div>
+              <div class="tsd-comment tsd-typography"><p>Whether this scope has been disposed.</p></div>
               <aside class="tsd-sources">
-                <p>
-                  Inherited from <a href="BaseScope.html">BaseScope</a>.<a href="BaseScope.html#disposed">disposed</a>
-                </p>
+                <p>Inherited from OwnedScope.disposed</p>
                 <ul>
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/disposable/blob/ab27f4a52e078bcdb1cb5969d70ee606ba328822/src/types.ts#L50"
+                      href="https://github.com/embrajs/disposable/blob/bfe364d5fb03cca3ceefd043579942467b3b88a6/src/types.ts#L50"
                       >src/types.ts:50</a
                     >
                   </li>
@@ -362,12 +367,12 @@
                 <p>Lazily created <code>AbortSignal</code> that aborts when this scope is disposed.</p>
               </div>
               <aside class="tsd-sources">
-                <p>Inherited from <a href="BaseScope.html">BaseScope</a>.<a href="BaseScope.html#signal">signal</a></p>
+                <p>Inherited from OwnedScope.signal</p>
                 <ul>
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/disposable/blob/ab27f4a52e078bcdb1cb5969d70ee606ba328822/src/types.ts#L60"
+                      href="https://github.com/embrajs/disposable/blob/bfe364d5fb03cca3ceefd043579942467b3b88a6/src/types.ts#L60"
                       >src/types.ts:60</a
                     >
                   </li>
@@ -392,13 +397,13 @@
                 <p><code>1</code> if a resource is currently held, otherwise <code>0</code>.</p>
               </div>
               <aside class="tsd-sources">
-                <p>Overrides <a href="BaseScope.html">BaseScope</a>.<a href="BaseScope.html#size">size</a></p>
+                <p>Overrides OwnedScope.size</p>
                 <ul>
                   <li>
                     Defined in
                     <a
-                      href="https://github.com/embrajs/disposable/blob/ab27f4a52e078bcdb1cb5969d70ee606ba328822/src/types.ts#L178"
-                      >src/types.ts:178</a
+                      href="https://github.com/embrajs/disposable/blob/bfe364d5fb03cca3ceefd043579942467b3b88a6/src/types.ts#L190"
+                      >src/types.ts:190</a
                     >
                   </li>
                 </ul>
@@ -447,17 +452,13 @@
                     </div>
                     <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4>
                     <aside class="tsd-sources">
-                      <p>
-                        Inherited from <a href="BaseScope.html">BaseScope</a>.<a href="BaseScope.html#dispose"
-                          >[dispose]</a
-                        >
-                      </p>
+                      <p>Inherited from OwnedScope.[dispose]</p>
                       <ul>
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/disposable/blob/ab27f4a52e078bcdb1cb5969d70ee606ba328822/src/types.ts#L71"
-                            >src/types.ts:71</a
+                            href="https://github.com/embrajs/disposable/blob/bfe364d5fb03cca3ceefd043579942467b3b88a6/src/types.ts#L80"
+                            >src/types.ts:80</a
                           >
                         </li>
                       </ul>
@@ -548,8 +549,8 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/disposable/blob/ab27f4a52e078bcdb1cb5969d70ee606ba328822/src/types.ts#L195"
-                            >src/types.ts:195</a
+                            href="https://github.com/embrajs/disposable/blob/bfe364d5fb03cca3ceefd043579942467b3b88a6/src/types.ts#L207"
+                            >src/types.ts:207</a
                           >
                         </li>
                       </ul>
@@ -600,17 +601,13 @@
                     </div>
                     <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4>
                     <aside class="tsd-sources">
-                      <p>
-                        Inherited from <a href="BaseScope.html">BaseScope</a>.<a href="BaseScope.html#dispose-2"
-                          >dispose</a
-                        >
-                      </p>
+                      <p>Inherited from OwnedScope.dispose</p>
                       <ul>
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/disposable/blob/ab27f4a52e078bcdb1cb5969d70ee606ba328822/src/types.ts#L66"
-                            >src/types.ts:66</a
+                            href="https://github.com/embrajs/disposable/blob/bfe364d5fb03cca3ceefd043579942467b3b88a6/src/types.ts#L75"
+                            >src/types.ts:75</a
                           >
                         </li>
                       </ul>
@@ -645,15 +642,13 @@
                     </div>
                     <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">void</span></h4>
                     <aside class="tsd-sources">
-                      <p>
-                        Inherited from <a href="BaseScope.html">BaseScope</a>.<a href="BaseScope.html#flush">flush</a>
-                      </p>
+                      <p>Inherited from OwnedScope.flush</p>
                       <ul>
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/disposable/blob/ab27f4a52e078bcdb1cb5969d70ee606ba328822/src/types.ts#L76"
-                            >src/types.ts:76</a
+                            href="https://github.com/embrajs/disposable/blob/bfe364d5fb03cca3ceefd043579942467b3b88a6/src/types.ts#L85"
+                            >src/types.ts:85</a
                           >
                         </li>
                       </ul>
@@ -707,8 +702,8 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/disposable/blob/ab27f4a52e078bcdb1cb5969d70ee606ba328822/src/types.ts#L200"
-                            >src/types.ts:200</a
+                            href="https://github.com/embrajs/disposable/blob/bfe364d5fb03cca3ceefd043579942467b3b88a6/src/types.ts#L212"
+                            >src/types.ts:212</a
                           >
                         </li>
                       </ul>
@@ -753,8 +748,8 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/disposable/blob/ab27f4a52e078bcdb1cb5969d70ee606ba328822/src/types.ts#L206"
-                            >src/types.ts:206</a
+                            href="https://github.com/embrajs/disposable/blob/bfe364d5fb03cca3ceefd043579942467b3b88a6/src/types.ts#L218"
+                            >src/types.ts:218</a
                           >
                         </li>
                       </ul>
@@ -844,8 +839,8 @@
                         <li>
                           Defined in
                           <a
-                            href="https://github.com/embrajs/disposable/blob/ab27f4a52e078bcdb1cb5969d70ee606ba328822/src/types.ts#L189"
-                            >src/types.ts:189</a
+                            href="https://github.com/embrajs/disposable/blob/bfe364d5fb03cca3ceefd043579942467b3b88a6/src/types.ts#L201"
+                            >src/types.ts:201</a
                           >
                         </li>
                       </ul>
@@ -958,7 +953,7 @@
         </div>
         <div class="site-menu">
           <nav class="tsd-navigation">
-            <a href="../modules.html">@embra/disposable - v0.1.3</a>
+            <a href="../modules.html">@embra/disposable - v0.1.4</a>
             <ul class="tsd-small-nested-navigation" id="tsd-nav-container">
               <li>Loading...</li>
             </ul>
