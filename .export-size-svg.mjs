@@ -30,8 +30,9 @@ export default defineConfig({
       code: "export { scope } from './src'",
     },
     {
-      title: "{ scope, scopeOne, scopeSet, scopeMap }",
-      code: "export { scope, scopeOne, scopeSet, scopeMap } from './src'",
+      title: "{ scopeOne, scopeSet, scopeMap }",
+      code: "export { scopeOne, scopeSet, scopeMap } from './src'",
+      externals: ["./utils.ts"],
     },
     {
       title: "{ dispose, isDisposable, toDisposable, timeout, interval }",
