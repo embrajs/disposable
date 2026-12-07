@@ -1,6 +1,6 @@
 <div align="center">
 
-<img width="96" height="96" src="https://raw.githubusercontent.com/embrajs/disposable/main/assets/logo.svg" alt="@embra/disposable">
+<img width="128" src="https://raw.githubusercontent.com/embrajs/disposable/main/assets/logo.svg" alt="@embra/disposable">
 
 # @embra/disposable
 
