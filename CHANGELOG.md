@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.5](https://github.com/embrajs/disposable/compare/v0.1.4...v0.1.5) (2026-12-11)
+
+### Features
+
+* **debug:** infer unnamed scope names in development ([65d19e0](https://github.com/embrajs/disposable/commit/65d19e0b32bca3873f8c377aa3d7805154c94c23))
+
+### Bug Fixes
+
+* **core:** preserve disposal and adoption semantics ([10dda50](https://github.com/embrajs/disposable/commit/10dda507178611b50153944d9705dc9ac90af717))
+
 ## [0.1.4](https://github.com/embrajs/disposable/compare/v0.1.3...v0.1.4) (2026-12-07)
 
 ## [0.1.3](https://github.com/embrajs/disposable/compare/v0.1.2...v0.1.3) (2026-12-05)
