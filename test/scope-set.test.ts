@@ -144,6 +144,27 @@ describe("scopeSet", () => {
     expect(fn).toHaveBeenCalledTimes(1);
   });
 
+  it("collects errors and disposes remaining resources", () => {
+    const order: string[] = [];
+    const ss = scopeSet();
+    ss.use(() => {
+      throw new Error("e1");
+    });
+    ss.use(() => order.push("middle"));
+    ss.use(() => {
+      throw new Error("e2");
+    });
+
+    try {
+      ss.dispose();
+      expect.unreachable();
+    } catch (err) {
+      expect(err).toBeInstanceOf(AggregateError);
+      expect((err as AggregateError).errors).toHaveLength(2);
+    }
+    expect(order).toEqual(["middle"]);
+  });
+
   it("throws ReferenceError after dispose", () => {
     const ss = scopeSet();
     ss.dispose();

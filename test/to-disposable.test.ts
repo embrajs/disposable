@@ -174,4 +174,45 @@ describe("toDisposable", () => {
     u1(); // no-op when listeners is another single function
     d2();
   });
+
+  it("does not detach newly registered items when scope.flush() re-entrantly calls use()", () => {
+    const s = scope();
+    const newRes = vi.fn();
+    const d1 = s.use(toDisposable(vi.fn()));
+    s.use(() => {
+      s.use(newRes);
+    });
+
+    s.flush();
+
+    expect(d1).toBeDefined();
+    expect(s.size).toBe(1);
+    expect(newRes).not.toHaveBeenCalled();
+
+    s.dispose();
+    expect(newRes).toHaveBeenCalledTimes(1);
+    expect(s.size).toBe(0);
+  });
+
+  it("handles duplicate ManagedDisposer registrations and adopt() separation on scope", () => {
+    const s = scope();
+    const fn = vi.fn();
+    const custom = vi.fn();
+    const d = toDisposable(fn);
+
+    s.use(d);
+    s.adopt(d, custom);
+    s.use(d);
+    expect(s.size).toBe(3);
+
+    d();
+    expect(fn).toHaveBeenCalledTimes(1);
+    expect(custom).not.toHaveBeenCalled();
+    expect(s.size).toBe(1);
+
+    s.dispose();
+    expect(custom).toHaveBeenCalledTimes(1);
+    expect(custom).toHaveBeenCalledWith(d);
+    expect(s.size).toBe(0);
+  });
 });

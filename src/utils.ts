@@ -61,22 +61,6 @@ export interface ScopeEntry {
 export const disposeEntry = (entry: ScopeEntry): void => (entry.f ?? dispose)(entry.v);
 
 /**
- * Run an iterable of entries in iteration order, collecting any thrown errors.
- * @internal
- */
-export function drainEntries(entries: Iterable<ScopeEntry>): unknown[] | undefined {
-  let errors: unknown[] | undefined;
-  for (const entry of entries) {
-    try {
-      disposeEntry(entry);
-    } catch (err) {
-      (errors ??= []).push(err);
-    }
-  }
-  return errors;
-}
-
-/**
  * Throw collected disposal errors: rethrows a single error directly, or an `AggregateError` for multiple errors.
  * @internal
  */

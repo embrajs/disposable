@@ -168,6 +168,56 @@ describe("scope", () => {
     expect(s2.signal.aborted).toBe(true);
   });
 
+  it("aborts signal before draining managed resources consistently", () => {
+    const order: string[] = [];
+    const parent = scope();
+    const child = parent.use(scope());
+
+    parent.signal.addEventListener("abort", () => order.push("parent:abort"));
+    child.signal.addEventListener("abort", () => order.push("child:abort"));
+    child.use(() => {
+      order.push(`child:drain(parent=${parent.signal.aborted},child=${child.signal.aborted})`);
+    });
+    parent.use(() => {
+      order.push(`parent:drain(aborted=${parent.signal.aborted})`);
+    });
+
+    parent.dispose();
+    expect(order).toEqual([
+      "parent:abort",
+      "parent:drain(aborted=true)",
+      "child:abort",
+      "child:drain(parent=true,child=true)",
+    ]);
+
+    // Signal accessed lazily for the first time during drain also observes aborted=true
+    const lazy = scope();
+    let seenAborted = false;
+    lazy.use(() => {
+      seenAborted = lazy.signal.aborted;
+    });
+    lazy.dispose();
+    expect(seenAborted).toBe(true);
+  });
+
+  it("runs custom cleanup for adopt() even on disposable values or falsy values", () => {
+    const s = scope();
+    const innerDispose = vi.fn();
+    const customCleanup = vi.fn();
+    const obj = { dispose: innerDispose };
+
+    expect(s.adopt(obj, customCleanup)).toBe(obj);
+    expect(s.adopt(0, customCleanup)).toBe(0);
+    expect(s.adopt(null, customCleanup)).toBeNull();
+    expect(s.size).toBe(3);
+
+    s.dispose();
+    expect(innerDispose).not.toHaveBeenCalled();
+    expect(customCleanup).toHaveBeenNthCalledWith(1, null);
+    expect(customCleanup).toHaveBeenNthCalledWith(2, 0);
+    expect(customCleanup).toHaveBeenNthCalledWith(3, obj);
+  });
+
   it("cascades disposal to nested child scopes", () => {
     const parent = scope();
     const child = parent.use(scope());

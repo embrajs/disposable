@@ -1,5 +1,5 @@
 import { clearDevChildren, getDevDisposedMessage, linkDevValue, markDevDisposed, unlinkDevValue } from "./dev";
-import { disposeEntry, drainEntries, type ScopeEntry, SYM_DISPOSE, SYM_ON_DISPOSE, throwErrors } from "./utils";
+import { disposeEntry, type ScopeEntry, SYM_DISPOSE, SYM_ON_DISPOSE, throwErrors } from "./utils";
 
 /**
  * Minimal base class for all disposal scopes (shared public getters & `instanceof` identity).
@@ -28,9 +28,8 @@ export const ScopeBase: new (drain: (s: any) => unknown[] | undefined) => ScopeB
           if (__DEV__) {
             markDevDisposed(this, this.dispose);
           }
-          const errors = drain(this);
           this.ctrl_?.abort();
-          throwErrors(errors);
+          throwErrors(drain(this));
         }
       };
     }
@@ -127,6 +126,14 @@ export function drainMap<K>(s: MapScopeState<K>): unknown[] | undefined {
     if (__DEV__) {
       clearDevChildren(s);
     }
-    return drainEntries(items.values());
+    let errors: unknown[] | undefined;
+    for (const entry of items.values()) {
+      try {
+        disposeEntry(entry);
+      } catch (err) {
+        (errors ??= []).push(err);
+      }
+    }
+    return errors;
   }
 }

@@ -1,7 +1,7 @@
 import { assertAlive, flushScope, type OnDisposeHook, ScopeBase } from "./core";
 import { clearDevChildren, linkDevValue, registerDevScope } from "./dev";
 import type { DisposableLike, OwnedScope, ScopeOptions } from "./types";
-import { createIterableScope, drainEntries, type ScopeEntry, SYM_ON_DISPOSE } from "./utils";
+import { createIterableScope, dispose, SYM_ON_DISPOSE } from "./utils";
 
 function drainArray(s: ScopeImpl): unknown[] | undefined {
   const items = s.items_;
@@ -10,12 +10,20 @@ function drainArray(s: ScopeImpl): unknown[] | undefined {
     if (__DEV__) {
       clearDevChildren(s);
     }
-    return drainEntries(items.reverse());
+    let errors: unknown[] | undefined;
+    for (let i = items.length - 1; i >= 0; i--) {
+      try {
+        dispose(items[i]);
+      } catch (err) {
+        (errors ??= []).push(err);
+      }
+    }
+    return errors;
   }
 }
 
 class ScopeImpl extends ScopeBase implements OwnedScope {
-  items_?: ScopeEntry[] | null;
+  items_?: DisposableLike[] | null;
 
   constructor(options?: ScopeOptions) {
     super(drainArray);
@@ -31,12 +39,12 @@ class ScopeImpl extends ScopeBase implements OwnedScope {
   use<T extends DisposableLike | null | undefined>(value: T): T {
     assertAlive(this);
     if (value != null) {
-      const entry: ScopeEntry = { v: value };
+      let items: DisposableLike[];
       const hook = (value as { dispose?: Record<symbol, OnDisposeHook> }).dispose?.[SYM_ON_DISPOSE];
-      if (hook && !hook(() => this.items_?.splice((this.items_ as ScopeEntry[]).lastIndexOf(entry), 1))) {
+      if (hook && !hook(() => this.items_ === items && items.splice(items.lastIndexOf(value), 1))) {
         return value;
       }
-      (this.items_ ??= []).push(entry);
+      (items = this.items_ ??= []).push(value);
       if (__DEV__) {
         linkDevValue(this, value);
       }
@@ -53,7 +61,7 @@ class ScopeImpl extends ScopeBase implements OwnedScope {
 
   adopt<T>(value: T, onDispose: (value: T) => void): T {
     assertAlive(this);
-    (this.items_ ??= []).push({ v: value, f: onDispose });
+    (this.items_ ??= []).push(() => onDispose(value));
     return value;
   }
 

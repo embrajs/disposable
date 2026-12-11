@@ -30,7 +30,7 @@ export type DisposableLike = Disposer | Disposable | IDisposable;
 export interface ScopeOptions {
   /**
    * Optional human-readable label for diagnostics and `@embra/disposable/debug`.
-   * When omitted in development builds, lazily inferred from the enclosing class, function, or method when available.
+   * When omitted in development builds, inferred from the enclosing class, function, or method when available.
    * Ignored in production builds.
    */
   name?: string;
@@ -56,7 +56,7 @@ export interface BaseScope {
   readonly size: number;
 
   /**
-   * Lazily created `AbortSignal` that aborts when this scope is disposed.
+   * `AbortSignal` that aborts when this scope is disposed.
    */
   readonly signal: AbortSignal;
 }
@@ -163,7 +163,7 @@ export interface ScopeMap<K = unknown> extends BaseScope {
   has(key: K): boolean;
 
   /**
-   * Return an iterator of all active keys in insertion order.
+   * Return an iterator of all active keys.
    */
   keys(): IterableIterator<K>;
 

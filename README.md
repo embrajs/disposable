@@ -173,7 +173,7 @@ activeRoom.dispose(); // closes "random"
 
 ## Nested Scopes & `AbortSignal`
 
-Nesting a child scope (or any object/class exposing `.dispose`) with `parent.use(child)` cascades disposal from parent to children. Every scope also exposes a lazy `signal` that aborts on `dispose()`. For dynamic collections where individual items are added and removed over time, use `scopeSet`, `scopeMap`, or `scopeOne`:
+Nesting a child scope (or any object/class exposing `.dispose`) with `parent.use(child)` cascades disposal from parent to children. Every scope also exposes a `signal` (`AbortSignal`) that aborts on `dispose()`. For dynamic collections where individual items are added and removed over time, use `scopeSet`, `scopeMap`, or `scopeOne`:
 
 ```ts
 import { scope } from "@embra/disposable";
@@ -253,12 +253,12 @@ report.result.dispose();
 app.dispose();
 ```
 
-For async workflows or `beforeEach` / `afterEach` hooks, use `createLeakTracker()` (which also implements `Disposable`). In development builds, scope names are lazily inferred from the enclosing class, function, or method when omitted; pass `{ name }` when you need an explicit label (such as in anonymous callbacks or dynamic instances).
+For async workflows or `beforeEach` / `afterEach` hooks, use `createLeakTracker()` (which also implements `Disposable`). In development builds, scope names are inferred from the enclosing class, function, or method when omitted; pass `{ name }` when you need an explicit label (such as in anonymous callbacks or dynamic instances).
 
 ## Design Contracts
 
 - **One-shot `dispose()` vs. `flush()`**: `dispose()` is irreversible and idempotent. Calling `use`, `useAll`, or `adopt` after disposal throws `ReferenceError` (with the original disposal stack trace in development builds). Use `flush()` to clear entries while keeping the scope active.
-- **Disposal order & error propagation**: `scope` disposes in LIFO order (`scopeSet` and `scopeMap` dispose in insertion order). Remaining resources still dispose if one throws. A single error is rethrown directly; multiple errors throw an `AggregateError`.
+- **Disposal order & error propagation**: `scope` disposes in LIFO order. Remaining resources still dispose if one throws. A single error is rethrown directly; multiple errors throw an `AggregateError`.
 - **Explicit ownership (`OwnedScope`)**: Keep scopes private (`#scope` or a closure) and expose only `dispose` / `[Symbol.dispose]`, or pass a scope across boundaries as `Scope` / `ScopeSet` / `ScopeMap` to hide `dispose()`, `[Symbol.dispose]()`, and full `flush()` at the type level (`scope()`, `scopeSet()`, and `scopeMap()` return `OwnedScope`; `ScopeOne` is always owned). `scope.dispose` is pre-bound and safe to pass directly to callbacks such as React `useEffect`.
 
 ## Documentation
