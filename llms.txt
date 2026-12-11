@@ -45,7 +45,7 @@ activeRoom.adopt(new WebSocket("wss://example.com/rooms/general"), (w) => w.clos
 - `s.dispose` is pre-bound (`(this: void) => void`) and safe to pass detached (e.g. `return s.dispose` in React `useEffect` or `@embra/reactivity` `watch`).
 - `use(null)` / `use(undefined)` is a no-op on `scope`/`scopeSet`, and flushes the key/slot on `scopeMap`/`scopeOne`.
 - Nesting via `parent.use(child)` (or `parent.use(child.dispose)`) cascades parent disposal to children, and links them in `@embra/disposable/debug` trees even when the child scope is encapsulated behind a `.dispose` property. Use `toDisposable(fn)` when a self-completing resource or encapsulated class (`readonly dispose = toDisposable(this.#scope.dispose)`) should automatically detach from its containing scopes when disposed early. Use `timeout(fn, ms?)` / `interval(fn, ms?)` for managed timers that auto-detach when triggered or cancelled early. Use `scopeSet`, `scopeMap`, or `scopeOne` when entries need to be removed or replaced dynamically.
-- `s.signal` creates an `AbortController` on first access, aborts on `dispose()`, and returns an aborted signal if accessed after disposal.
+- `s.signal` is an `AbortSignal` that aborts when the scope is disposed.
 
 ```ts
 import { scope } from "@embra/disposable";
@@ -80,7 +80,7 @@ custom(); // runs cleanup and detaches from `s`
 ## 4. Debugging & Leak Detection (`@embra/disposable/debug`)
 
 - Designed for tests and AI agent diagnostics with zero production overhead (`trackLeaks` / `createLeakTracker` degrade to no-ops in production).
-- In development, scope names are lazily inferred from the enclosing class, function, or method when omitted; pass `{ name }` to override (e.g. for anonymous callbacks or dynamic labels).
+- In development, scope names are inferred from the enclosing class, function, or method when omitted; pass `{ name }` to override (e.g. for anonymous callbacks or dynamic labels).
 
 ```ts
 import { scope, scopeMap } from "@embra/disposable";
@@ -105,5 +105,5 @@ console.log(tracker.format());
 ## 5. Design Contracts
 
 - **One-shot `dispose()` vs. `flush()`**: `dispose()` is irreversible and idempotent. Calling `use`, `useAll`, or `adopt` on a disposed scope throws `ReferenceError` (with the original disposal stack trace in dev). Use `flush()` to clear and reuse a scope.
-- **Disposal order & error propagation**: `scope` disposes in LIFO order (`scopeSet` and `scopeMap` dispose in insertion order). Remaining resources still dispose if one throws; a single error rethrows directly and multiple errors throw `AggregateError`.
+- **Disposal order & error propagation**: `scope` disposes in LIFO order. Remaining resources still dispose if one throws; a single error rethrows directly and multiple errors throw `AggregateError`.
 - **`flush()` vs. `flush(key)`**: Only calling `flush()` with no arguments clears all entries; `scopeMap.flush(undefined)` and `scopeSet.flush(undefined)` target `undefined` without clearing other entries.
