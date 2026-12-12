@@ -29,10 +29,10 @@ Explicit disposal scopes for predictable resource cleanup, built for AI agents.
 npm add @embra/disposable
 ```
 
-| Entry Point               | Purpose                                                                                               |
-| ------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `@embra/disposable`       | Core scopes (`scope`, `scopeSet`, `scopeMap`, `scopeOne`) and helpers (`dispose`, `isDisposable`)     |
-| `@embra/disposable/debug` | Scope tree inspection (`inspect`, `formatTree`) and leak tracking (`trackLeaks`, `createLeakTracker`) |
+| Entry Point               | Purpose                                                                                                                                                    |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@embra/disposable`       | Core scopes (`scope`, `scopeSet`, `scopeMap`, `scopeOne`), `AbstractScope`, and helpers (`dispose`, `isDisposable`, `toDisposable`, `timeout`, `interval`) |
+| `@embra/disposable/debug` | Scope tree inspection (`inspect`, `formatTree`) and leak tracking (`trackLeaks`, `createLeakTracker`)                                                      |
 
 ### For AI Agents
 
@@ -220,6 +220,34 @@ const s = scope();
 s.use(timeout(() => console.log("once"), 1000));
 s.use(interval(() => console.log("tick"), 500));
 s.use(stop);
+```
+
+## Extending Scopes (`AbstractScope`)
+
+Subclass `AbstractScope` when you want custom domain methods, overloads, or private state on a `Scope` while preserving `OwnedScope` boundaries and `@embra/disposable/debug` diagnostics:
+
+```ts
+import {
+  AbstractScope,
+  type ManagedDisposer,
+  type OwnedScope,
+  type Scope,
+  type ScopeOptions,
+  toDisposable,
+} from "@embra/disposable";
+
+export interface DomScope extends Scope {
+  listen(target: EventTarget, type: string, listener: EventListener): ManagedDisposer;
+}
+
+class DomScopeImpl extends AbstractScope implements OwnedScope<DomScope> {
+  listen(target: EventTarget, type: string, listener: EventListener): ManagedDisposer {
+    target.addEventListener(type, listener);
+    return this.use(toDisposable(() => target.removeEventListener(type, listener)));
+  }
+}
+
+export const domScope = (options?: ScopeOptions): OwnedScope<DomScope> => new DomScopeImpl(options);
 ```
 
 ## Debugging (`@embra/disposable/debug`)

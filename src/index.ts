@@ -1,4 +1,4 @@
-export { scope } from "./scope";
+export { AbstractScope, scope } from "./scope";
 export { scopeMap } from "./scope-map";
 export { scopeOne } from "./scope-one";
 export { scopeSet } from "./scope-set";

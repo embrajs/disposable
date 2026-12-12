@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type BaseScope, type OwnedScope, scope, scopeMap, scopeOne, scopeSet } from "../src";
+import { AbstractScope, type BaseScope, type OwnedScope, scope, scopeMap, scopeOne, scopeSet } from "../src";
 import { createLeakTracker, formatTree, inspect, trackLeaks } from "../src/debug";
 import { setDevMode } from "./setup";
 
@@ -310,15 +310,19 @@ describe("debug", () => {
     try {
       // Fallback without Error.captureStackTrace
       (Error as { captureStackTrace?: unknown }).captureStackTrace = undefined;
+      class CustomScope extends AbstractScope {}
       class FallbackBox {
         readonly s = scope();
         readonly m = scopeMap();
+        readonly c = new CustomScope();
       }
       const fb = new FallbackBox();
       expect(inspect(fb.s).name).toBe("FallbackBox");
       expect(inspect(fb.m).name).toBe("FallbackBox");
+      expect(inspect(fb.c).name).toBe("FallbackBox");
       fb.s.dispose();
       fb.m.dispose();
+      fb.c.dispose();
       expect(inspect(fb.s).disposedAt).toBeDefined();
 
       // Synthetic stack formats via captureStackTrace stub
@@ -341,5 +345,45 @@ describe("debug", () => {
     } finally {
       Error.captureStackTrace = origCapture;
     }
+  });
+
+  it("inspects, nests, infers caller names, and tracks leaks for AbstractScope subclasses", () => {
+    class DomScope extends AbstractScope {
+      register(fn: () => void) {
+        return this.use(fn);
+      }
+    }
+
+    class AppDomScope extends DomScope {}
+
+    class Panel {
+      readonly s = new DomScope();
+      mount() {
+        return new AppDomScope();
+      }
+    }
+
+    const panel = new Panel();
+    const mounted = panel.mount();
+    expect(inspect(panel.s).name).toBe("Panel");
+    expect(inspect(panel.s).kind).toBe("scope");
+    expect(inspect(mounted).name).toBe("Panel.mount");
+
+    const root = scope({ name: "App" });
+    const child = root.use(new DomScope({ name: "DomChild" }));
+    child.register(() => {});
+    expect(formatTree(root)).toBe(["App (scope) [alive, size=1]", "└── DomChild (scope) [alive, size=1]"].join("\n"));
+
+    let leaked: OwnedScope<BaseScope> | undefined;
+    const report = trackLeaks(() => {
+      leaked = new DomScope({ name: "LeakedDom" });
+    });
+    expect(report.leaks).toHaveLength(1);
+    expect(report.text).toContain("LeakedDom (scope)");
+
+    leaked?.dispose();
+    mounted.dispose();
+    panel.s.dispose();
+    root.dispose();
   });
 });

@@ -1,17 +1,21 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 import {
+  AbstractScope,
   type BaseScope,
   type DisposableLike,
   type IDisposable,
+  type ManagedDisposer,
   type OwnedScope,
   type Scope,
   type ScopeMap,
   type ScopeOne,
+  type ScopeOptions,
   type ScopeSet,
   scope,
   scopeMap,
   scopeOne,
   scopeSet,
+  toDisposable,
 } from "../src";
 import { formatTree, inspect } from "../src/debug";
 
@@ -143,5 +147,51 @@ describe("OwnedScope type boundaries", () => {
     expect(ss.disposed).toBe(true);
     expect(sm.disposed).toBe(true);
     expect(so.disposed).toBe(true);
+  });
+
+  it("supports subclassing AbstractScope with hidden internals and OwnedScope boundaries", () => {
+    interface DomScope extends Scope {
+      listen(target: EventTarget, type: string, listener: EventListener): ManagedDisposer;
+    }
+
+    class DomScopeImpl extends AbstractScope implements OwnedScope<DomScope> {
+      listen(target: EventTarget, type: string, listener: EventListener): ManagedDisposer {
+        target.addEventListener(type, listener);
+        return this.use(toDisposable(() => target.removeEventListener(type, listener)));
+      }
+    }
+
+    const domScope = (options?: ScopeOptions): OwnedScope<DomScope> => new DomScopeImpl(options);
+
+    const owned = domScope();
+    const asAbstract: AbstractScope = owned;
+    const borrowed: DomScope = owned;
+
+    expectTypeOf(owned).toEqualTypeOf<OwnedScope<DomScope>>();
+    expectTypeOf(asAbstract).toEqualTypeOf<OwnedScope>();
+    expectTypeOf(owned).toExtend<Scope>();
+    expectTypeOf(owned).toExtend<DisposableLike>();
+
+    const target = new EventTarget();
+    const stop = borrowed.listen(target, "ping", () => {});
+    stop();
+
+    if (false as boolean) {
+      // @ts-expect-error AbstractScope cannot be instantiated directly
+      new AbstractScope();
+      // @ts-expect-error internal fields are hidden from AbstractScope
+      asAbstract.items_;
+      // @ts-expect-error internal fields are hidden from AbstractScope
+      asAbstract.disposed_;
+      // @ts-expect-error internal fields are hidden from AbstractScope
+      asAbstract.ctrl_;
+      // @ts-expect-error borrowed extended scope hides dispose()
+      borrowed.dispose();
+      // @ts-expect-error borrowed extended scope hides flush()
+      borrowed.flush();
+    }
+
+    owned.dispose();
+    expect(owned.disposed).toBe(true);
   });
 });

@@ -3,7 +3,11 @@ import { clearDevChildren, linkDevValue, registerDevScope } from "./dev";
 import type { DisposableLike, OwnedScope, ScopeOptions } from "./types";
 import { createIterableScope, dispose, SYM_ON_DISPOSE } from "./utils";
 
-function drainArray(s: ScopeImpl): unknown[] | undefined {
+interface ArrayScopeState extends ScopeBase {
+  items_?: DisposableLike[] | null;
+}
+
+function drainArray(s: ArrayScopeState): unknown[] | undefined {
   const items = s.items_;
   s.items_ = null;
   if (items) {
@@ -22,13 +26,25 @@ function drainArray(s: ScopeImpl): unknown[] | undefined {
   }
 }
 
-class ScopeImpl extends ScopeBase implements OwnedScope {
+/**
+ * Abstract base class for creating custom {@link Scope} subclasses with additional methods or state.
+ */
+export type AbstractScope = OwnedScope;
+
+/**
+ * Abstract base class for creating custom {@link Scope} subclasses with additional methods or state.
+ */
+export const AbstractScope: abstract new (options?: ScopeOptions) => OwnedScope = class
+  extends ScopeBase
+  implements OwnedScope, ArrayScopeState
+{
   items_?: DisposableLike[] | null;
 
   constructor(options?: ScopeOptions) {
     super(drainArray);
     if (__DEV__) {
-      registerDevScope(this, "scope", options?.name, scope, 6);
+      const isFactory = new.target === AbstractScope;
+      registerDevScope(this, "scope", options?.name, isFactory ? scope : new.target, isFactory ? 6 : 5);
     }
   }
 
@@ -68,7 +84,7 @@ class ScopeImpl extends ScopeBase implements OwnedScope {
   flush(): void {
     flushScope(this, drainArray);
   }
-}
+};
 
 /**
  * Create an ordered (LIFO) disposal scope.
@@ -79,5 +95,11 @@ export function scope(
   itemsOrOptions?: Iterable<DisposableLike | null | undefined> | ScopeOptions,
   maybeOptions?: ScopeOptions,
 ): OwnedScope {
-  return createIterableScope(ScopeImpl, itemsOrOptions, maybeOptions);
+  return createIterableScope(
+    AbstractScope as unknown as new (
+      options?: ScopeOptions,
+    ) => OwnedScope,
+    itemsOrOptions,
+    maybeOptions,
+  );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { scope, toDisposable } from "../src";
+import { AbstractScope, type ScopeOptions, scope, toDisposable } from "../src";
 import { setDevMode } from "./setup";
 
 describe("scope", () => {
@@ -271,5 +271,93 @@ describe("scope", () => {
     prodNoMeta.use(scope());
     prodNoMeta.dispose();
     expect(() => prodNoMeta.use(() => {})).toThrow("disposed");
+  });
+});
+
+describe("AbstractScope", () => {
+  it("supports subclassing with custom constructor, private state, methods, and getters", () => {
+    const order: string[] = [];
+
+    class CustomScope extends AbstractScope {
+      readonly #prefix: string;
+
+      constructor(prefix: string, options?: ScopeOptions) {
+        super(options);
+        this.#prefix = prefix;
+      }
+
+      get isEmpty(): boolean {
+        return this.size === 0;
+      }
+
+      addLabel(label: string) {
+        return this.use(toDisposable(() => order.push(`${this.#prefix}:${label}`)));
+      }
+    }
+
+    const s = new CustomScope("app", { name: "Custom" });
+    const plain = scope();
+
+    expect(s).toBeInstanceOf(CustomScope);
+    expect(s).toBeInstanceOf(AbstractScope);
+    expect(plain).toBeInstanceOf(AbstractScope);
+    expect(AbstractScope.name).toBe("AbstractScope");
+    expect(s.isEmpty).toBe(true);
+
+    s.addLabel("first");
+    const stop = s.addLabel("detached");
+    s.addLabel("second");
+    expect(s.size).toBe(3);
+    expect(s.isEmpty).toBe(false);
+
+    stop();
+    expect(s.size).toBe(2);
+
+    s.flush();
+    expect(order).toEqual(["app:detached", "app:second", "app:first"]);
+    expect(s.disposed).toBe(false);
+    expect(s.isEmpty).toBe(true);
+
+    s.addLabel("final");
+    const detachedDispose = s.dispose;
+    detachedDispose();
+    expect(s.disposed).toBe(true);
+    expect(order).toEqual(["app:detached", "app:second", "app:first", "app:final"]);
+    expect(() => s.addLabel("late")).toThrow(ReferenceError);
+
+    plain.dispose();
+  });
+
+  it("supports multi-level inheritance, using, and production mode", () => {
+    const events: string[] = [];
+
+    class BaseCustom extends AbstractScope {
+      record(tag: string) {
+        return this.use(() => events.push(tag));
+      }
+    }
+
+    class ChildCustom extends BaseCustom {
+      recordTwice(tag: string) {
+        this.record(`${tag}:1`);
+        this.record(`${tag}:2`);
+      }
+    }
+
+    {
+      using s = new ChildCustom();
+      expect(s).toBeInstanceOf(ChildCustom);
+      expect(s).toBeInstanceOf(BaseCustom);
+      expect(s).toBeInstanceOf(AbstractScope);
+      s.recordTwice("a");
+    }
+    expect(events).toEqual(["a:2", "a:1"]);
+
+    setDevMode(false);
+    const prod = new ChildCustom({ name: "prod-sub" });
+    prod.record("p");
+    prod.dispose();
+    expect(events).toEqual(["a:2", "a:1", "p"]);
+    expect(() => prod.record("late")).toThrow("disposed");
   });
 });

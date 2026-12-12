@@ -46,7 +46,9 @@ export function getDevRegistry(): DevRegistry {
   });
 }
 
-function captureRawStack(entryFn?: (...args: any[]) => unknown, fallbackSkip = 4): RawStack {
+type StackEntry = ((...args: any[]) => unknown) | (abstract new (...args: any[]) => unknown);
+
+function captureRawStack(entryFn?: StackEntry, fallbackSkip = 4): RawStack {
   if (entryFn && typeof Error.captureStackTrace === "function") {
     const err: { stack?: string } = {};
     Error.captureStackTrace(err, entryFn);
@@ -89,7 +91,7 @@ export function registerDevScope(
   scope: { dispose: () => void },
   kind: ScopeKind,
   name?: string,
-  entryFn?: (...args: any[]) => unknown,
+  entryFn?: StackEntry,
   fallbackSkip?: number,
 ): void {
   const { meta, byDispose, leakTrackers } = getDevRegistry();
