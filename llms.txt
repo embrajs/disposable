@@ -77,6 +77,8 @@ const custom = s.use(toDisposable(() => console.log("custom cleanup")));
 custom(); // runs cleanup and detaches from `s`
 ```
 
+Subclass `AbstractScope` to add custom methods, overloads, or private state to `Scope` while preserving `OwnedScope` boundaries and debug stack/name inference.
+
 ## 4. Debugging & Leak Detection (`@embra/disposable/debug`)
 
 - Designed for tests and AI agent diagnostics with zero production overhead (`trackLeaks` / `createLeakTracker` degrade to no-ops in production).
