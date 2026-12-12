@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.6](https://github.com/embrajs/disposable/compare/v0.1.5...v0.1.6) (2026-12-12)
+
+### Features
+
+* **scope:** support AbstractScope subclassing ([15e31b0](https://github.com/embrajs/disposable/commit/15e31b0212b5f8d6b7d7d1c3abcfa55555ffa82b))
+
 ## [0.1.5](https://github.com/embrajs/disposable/compare/v0.1.4...v0.1.5) (2026-12-11)
 
 ### Features
