@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.7](https://github.com/embrajs/disposable/compare/v0.1.6...v0.1.7) (2026-12-15)
+
+### Features
+
+* **debug:** report nested leak trees and totals ([0f53c2b](https://github.com/embrajs/disposable/commit/0f53c2be003dedf72cf3dd345dbaefe1df4b7137))
+
 ## [0.1.6](https://github.com/embrajs/disposable/compare/v0.1.5...v0.1.6) (2026-12-12)
 
 ### Features
