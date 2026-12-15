@@ -19,7 +19,10 @@ export interface ScopeSnapshot {
  */
 export interface LeakReport<T> {
   readonly result: T;
+  /** Root-level leaked scope trees created during tracking. */
   readonly leaks: ScopeSnapshot[];
+  /** Total number of undisposed scopes created during tracking. */
+  readonly total: number;
   readonly text: string;
 }
 
@@ -27,9 +30,11 @@ export interface LeakReport<T> {
  * Stateful leak tracker for async tests or `beforeEach` / `afterEach` hooks.
  */
 export interface LeakTracker extends Disposable {
-  /** Snapshot of scopes created since tracking began that are still alive. */
+  /** Root-level snapshots of scopes created since tracking began that are still alive. */
   leaks(): ScopeSnapshot[];
-  /** Plain-text summary of currently leaked scopes. */
+  /** Total number of undisposed scopes recorded since tracking began. */
+  readonly size: number;
+  /** Plain-text tree summary of currently leaked scopes. */
   format(): string;
   /** Stop tracking new scopes. */
   stop(): void;
@@ -99,16 +104,89 @@ export function formatTree(target: BaseScope): string {
   return lines.join("\n");
 }
 
-function formatLeaks(leaks: ScopeSnapshot[]): string {
-  if (leaks.length === 0) {
+function renderLeakLines(node: ScopeSnapshot, prefix: string, isLast: boolean, lines: string[]): void {
+  lines.push(`${prefix}${isLast ? "└── " : "├── "}${formatLine(node)}`);
+  const childPrefix = `${prefix}${isLast ? "    " : "│   "}`;
+  if (node.createdAt) {
+    lines.push(`${childPrefix}${node.children.length > 0 ? "│   " : "    "}${node.createdAt.split("\n")[0].trim()}`);
+  }
+  for (let i = 0; i < node.children.length; i++) {
+    renderLeakLines(node.children[i], childPrefix, i === node.children.length - 1, lines);
+  }
+}
+
+function formatLeaks(roots: ScopeSnapshot[], total: number): string {
+  if (total === 0) {
     return "No leaked scopes.";
   }
-  const lines = [`Leaked ${leaks.length} scope${leaks.length === 1 ? "" : "s"}:`];
-  for (const leak of leaks) {
-    lines.push(`- ${formatLine(leak)}`);
-    lines.push(String(leak.createdAt));
+  const header =
+    roots.length === total
+      ? `Leaked ${total} scope${total === 1 ? "" : "s"}:`
+      : `Leaked ${roots.length} root scope${roots.length === 1 ? "" : "s"} (${total} scopes total):`;
+  const lines = [header];
+  for (let i = 0; i < roots.length; i++) {
+    renderLeakLines(roots[i], "", i === roots.length - 1, lines);
   }
   return lines.join("\n");
+}
+
+function markReachable(
+  node: object,
+  active: Set<object>,
+  metaMap: WeakMap<object, DevScopeMeta>,
+  covered: Set<object>,
+): void {
+  if (covered.has(node)) return;
+  covered.add(node);
+  for (const child of (metaMap.get(node) as DevScopeMeta).children) {
+    if (active.has(child)) {
+      markReachable(child, active, metaMap, covered);
+    }
+  }
+}
+
+function pruneDisposed(active: Set<object>): void {
+  for (const s of active) {
+    if ((s as BaseScope).disposed) {
+      active.delete(s);
+    }
+  }
+}
+
+function collectLeaks(active: Set<object>): ScopeSnapshot[] {
+  if (__DEV__) {
+    pruneDisposed(active);
+    if (active.size === 0) return [];
+    const { meta: metaMap } = getDevRegistry();
+    const roots: object[] = [];
+    const covered = new Set<object>();
+
+    for (const s of active) {
+      let hasActiveParent = false;
+      for (const parent of (metaMap.get(s) as DevScopeMeta).parents) {
+        if (active.has(parent)) {
+          hasActiveParent = true;
+          break;
+        }
+      }
+      if (!hasActiveParent) {
+        roots.push(s);
+        markReachable(s, active, metaMap, covered);
+      }
+    }
+
+    if (covered.size < active.size) {
+      for (const s of active) {
+        if (!covered.has(s)) {
+          roots.push(s);
+          markReachable(s, active, metaMap, covered);
+        }
+      }
+    }
+
+    return roots.map((s) => inspect(s as BaseScope));
+  }
+  return [];
 }
 
 /**
@@ -134,17 +212,17 @@ export function createLeakTracker(): LeakTracker {
     }
   };
 
-  const leaks = (): ScopeSnapshot[] => {
-    const out: ScopeSnapshot[] = [];
-    for (const s of active) {
-      out.push(inspect(s as BaseScope));
-    }
-    return out;
-  };
+  const leaks = (): ScopeSnapshot[] => collectLeaks(active);
 
   return {
     leaks,
-    format: () => formatLeaks(leaks()),
+    get size(): number {
+      if (__DEV__) {
+        pruneDisposed(active);
+      }
+      return active.size;
+    },
+    format: () => formatLeaks(leaks(), active.size),
     stop,
     [Symbol.dispose]: stop,
   };
@@ -162,9 +240,11 @@ export function trackLeaks<T>(fn: () => T): LeakReport<T> {
     tracker.stop();
   }
   const leaks = tracker.leaks();
+  const total = tracker.size;
   return {
     result,
     leaks,
-    text: formatLeaks(leaks),
+    total,
+    text: formatLeaks(leaks, total),
   };
 }

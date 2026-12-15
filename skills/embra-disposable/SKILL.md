@@ -98,14 +98,14 @@ const app = scope({ name: "App" });
 app.use(scopeMap({ name: "Timers" }));
 console.log(inspect(app), formatTree(app));
 
-// Sync leak assertion
+// Sync leak assertion (report.leaks holds root-level trees, report.total counts all leaked scopes)
 const report = trackLeaks(() => {
   using s = scope({ name: "Temp" });
   s.use(() => {});
 });
-// report.leaks === [], report.text === "No leaked scopes."
+// report.leaks === [], report.total === 0, report.text === "No leaked scopes."
 
-// Async / hook leak tracker
+// Async / hook leak tracker (tracker.leaks() returns root forest, tracker.size counts all leaked scopes)
 using tracker = createLeakTracker();
 console.log(tracker.format());
 ```

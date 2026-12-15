@@ -155,6 +155,7 @@ describe("debug", () => {
     });
     expect(clean.result).toBe(42);
     expect(clean.leaks).toEqual([]);
+    expect(clean.total).toBe(0);
     expect(clean.text).toBe("No leaked scopes.");
 
     let leaked1: OwnedScope<BaseScope> | undefined;
@@ -166,9 +167,10 @@ describe("debug", () => {
     });
     expect(report.result).toBe("done");
     expect(report.leaks).toHaveLength(2);
+    expect(report.total).toBe(2);
     expect(report.text).toContain("Leaked 2 scopes:");
-    expect(report.text).toContain("LeakA (scope)");
-    expect(report.text).toContain("LeakB (scopeSet)");
+    expect(report.text).toContain("├── LeakA (scope)");
+    expect(report.text).toContain("└── LeakB (scopeSet)");
     leaked1?.dispose();
     leaked2?.dispose();
 
@@ -178,11 +180,198 @@ describe("debug", () => {
       using tracker = createLeakTracker();
       single = scope({ name: "Single" });
       expect(tracker.leaks()).toHaveLength(1);
+      expect(tracker.size).toBe(1);
       expect(tracker.format()).toContain("Leaked 1 scope:");
+      expect(tracker.format()).toContain("└── Single (scope)");
       tracker.stop();
       tracker.stop(); // idempotent
     }
     single?.dispose();
+  });
+
+  it("reports root-level leak forests across nesting, window boundaries, duplicates, DAGs, and cycles", () => {
+    // 1. Parent & child both created in tracking window -> single root tree
+    {
+      using tracker = createLeakTracker();
+      const parent = scope({ name: "Parent" });
+      parent.use(scope({ name: "Child" }));
+      tracker.stop();
+
+      const roots = tracker.leaks();
+      expect(roots).toHaveLength(1);
+      expect(tracker.size).toBe(2);
+      expect(roots[0].name).toBe("Parent");
+      expect(roots[0].createdAt).toBeDefined();
+      expect(roots[0].children).toHaveLength(1);
+      expect(roots[0].children[0].name).toBe("Child");
+      expect(roots[0].children[0].createdAt).toBeDefined();
+
+      const text = tracker.format();
+      const lines = text.split("\n");
+      expect(lines[0]).toBe("Leaked 1 root scope (2 scopes total):");
+      expect(lines[1]).toBe("└── Parent (scope) [alive, size=1]");
+      expect(lines[2]).toMatch(/^ {4}│ {3}at /);
+      expect(lines[3]).toBe("    └── Child (scope) [alive, size=0]");
+      expect(lines[4]).toMatch(/^ {12}at /);
+
+      parent.dispose();
+    }
+
+    // 2. Parent outside window, child + grandchild inside -> child is root
+    {
+      const outerParent = scope({ name: "OuterParent" });
+      let child: OwnedScope | undefined;
+      const report = trackLeaks(() => {
+        child = outerParent.use(scope({ name: "InnerChild" }));
+        child.use(scope({ name: "InnerGrandchild" }));
+      });
+      expect(report.leaks).toHaveLength(1);
+      expect(report.total).toBe(2);
+      expect(report.leaks[0].name).toBe("InnerChild");
+      expect(report.leaks[0].children).toHaveLength(1);
+      expect(report.leaks[0].children[0].name).toBe("InnerGrandchild");
+      expect(report.text).toContain("Leaked 1 root scope (2 scopes total):");
+      outerParent.dispose();
+    }
+
+    // 3. Parent inside window holding a pre-existing child created outside
+    {
+      const preExisting = scope({ name: "ExternalChild" });
+      let innerParent: OwnedScope | undefined;
+      const report = trackLeaks(() => {
+        innerParent = scope({ name: "InnerParent" });
+        innerParent.use(preExisting);
+      });
+      expect(report.leaks).toHaveLength(1);
+      expect(report.total).toBe(1);
+      expect(report.leaks[0].name).toBe("InnerParent");
+      expect(report.leaks[0].children).toHaveLength(1);
+      expect(report.leaks[0].children[0].name).toBe("ExternalChild");
+      expect(report.text).toContain("Leaked 1 scope:");
+      innerParent?.dispose();
+    }
+
+    // 4. Multiple independent scopes with the same name and creation stack are not merged
+    {
+      const createDup = () => scope({ name: "Dup" });
+      const created: OwnedScope<BaseScope>[] = [];
+      const report = trackLeaks(() => {
+        for (let i = 0; i < 2; i++) {
+          created.push(createDup());
+        }
+      });
+      expect(report.leaks).toHaveLength(2);
+      expect(report.total).toBe(2);
+      expect(report.leaks[0]).not.toBe(report.leaks[1]);
+      expect(report.leaks[0].createdAt).toBe(report.leaks[1].createdAt);
+      for (const s of created) s.dispose();
+    }
+
+    // 5. Multi-parent DAG across two roots sharing a leaked child
+    {
+      let p1: OwnedScope | undefined;
+      let p2: OwnedScope | undefined;
+      let shared: OwnedScope | undefined;
+      const report = trackLeaks(() => {
+        p1 = scope({ name: "P1" });
+        p2 = scope({ name: "P2" });
+        shared = scope({ name: "Shared" });
+        p1.use(shared);
+        p2.use(shared);
+      });
+      expect(report.leaks).toHaveLength(2);
+      expect(report.total).toBe(3);
+      expect(report.leaks[0].name).toBe("P1");
+      expect(report.leaks[0].children[0].name).toBe("Shared");
+      expect(report.leaks[1].name).toBe("P2");
+      expect(report.leaks[1].children[0].name).toBe("Shared");
+      expect(report.text).toContain("Leaked 2 root scopes (3 scopes total):");
+      p1?.dispose();
+      p2?.dispose();
+    }
+
+    // 6. Diamond DAG within a single root
+    {
+      let root: OwnedScope | undefined;
+      const report = trackLeaks(() => {
+        root = scope({ name: "Root" });
+        const a = root.use(scope({ name: "A" }));
+        const b = root.use(scope({ name: "B" }));
+        const c = scope({ name: "C" });
+        a.use(c);
+        b.use(c);
+      });
+      expect(report.leaks).toHaveLength(1);
+      expect(report.total).toBe(4);
+      expect(report.text).toContain("Leaked 1 root scope (4 scopes total):");
+      root?.dispose();
+    }
+
+    // 7. Pure cycle inside tracking window is still reported
+    {
+      let a: OwnedScope | undefined;
+      let b: OwnedScope | undefined;
+      const report = trackLeaks(() => {
+        a = scope({ name: "CycleA" });
+        b = scope({ name: "CycleB" });
+        a.use(b);
+        b.use(a);
+      });
+      expect(report.leaks).toHaveLength(1);
+      expect(report.total).toBe(2);
+      expect(report.leaks[0].name).toBe("CycleA");
+      expect(report.leaks[0].children).toHaveLength(1);
+      expect(report.leaks[0].children[0].name).toBe("CycleB");
+      expect(report.text).toContain("Leaked 1 root scope (2 scopes total):");
+      a?.dispose();
+    }
+
+    // 8. Empty createdAt stack formatting branch
+    {
+      const origCapture = Error.captureStackTrace;
+      let emptyStackScope: OwnedScope<BaseScope> | undefined;
+      try {
+        Error.captureStackTrace = (err: { stack?: string }) => {
+          err.stack = "Error";
+        };
+        const report = trackLeaks(() => {
+          emptyStackScope = scope({ name: "NoStack" });
+        });
+        expect(report.leaks).toHaveLength(1);
+        expect(report.text).toBe(["Leaked 1 scope:", "└── NoStack (scope) [alive, size=0]"].join("\n"));
+      } finally {
+        Error.captureStackTrace = origCapture;
+        emptyStackScope?.dispose();
+      }
+    }
+  });
+
+  it("prunes scopes disposed after tracker.stop()", () => {
+    const tracker = createLeakTracker();
+    const parent = scope({ name: "Parent" });
+    const child = parent.use(scope({ name: "Child" }));
+    tracker.stop();
+
+    // New scopes created after stop() are ignored
+    const afterStop = scope({ name: "AfterStop" });
+    expect(tracker.size).toBe(2);
+
+    // Disposing child after stop() removes it instead of promoting a [disposed] root
+    child.dispose();
+    expect(tracker.size).toBe(1);
+    const remaining = tracker.leaks();
+    expect(remaining).toHaveLength(1);
+    expect(remaining[0].name).toBe("Parent");
+    expect(remaining[0].children).toHaveLength(0);
+    expect(tracker.format()).toContain("Leaked 1 scope:");
+
+    // Disposing remaining parent clears leaks via leaks() directly too
+    parent.dispose();
+    expect(tracker.leaks()).toEqual([]);
+    expect(tracker.size).toBe(0);
+    expect(tracker.format()).toBe("No leaked scopes.");
+
+    afterStop.dispose();
   });
 
   it("degrades gracefully in production mode", () => {
@@ -209,7 +398,14 @@ describe("debug", () => {
       return leaked;
     });
     expect(report.leaks).toEqual([]);
+    expect(report.total).toBe(0);
     expect(report.text).toBe("No leaked scopes.");
+
+    using prodTracker = createLeakTracker();
+    const prodLeaked = scope();
+    expect(prodTracker.size).toBe(0);
+    expect(prodTracker.leaks()).toEqual([]);
+    prodLeaked.dispose();
 
     s1.dispose();
     s2.dispose();

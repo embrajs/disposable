@@ -274,8 +274,8 @@ const report = trackLeaks(() => {
 });
 console.log(report.text);
 // Leaked 1 scope:
-// - Forgotten (scope) [alive, size=0]
-//     at ...
+// └── Forgotten (scope) [alive, size=0]
+//         at ...
 
 report.result.dispose();
 app.dispose();
