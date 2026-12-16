@@ -47,19 +47,28 @@ for (const [extension, isDev] of [
   Object.assign(mangleCache, result.mangleCache);
 }
 
+const entryHeader = (await readFile(entryPoints.index, "utf8")).match(/^\/\*\*[\s\S]*?\*\//)?.[0];
+assert(entryHeader, "Package guide comment missing from src/index.ts");
+
 await buildDts({
   entryPoints,
   outdir,
   exclude: [packageName],
   outputOptions: {
     entryFileNames: "[name].d.mts",
+    banner: `${entryHeader}\n\n`,
   },
 });
+
+const dtsBundle = await readFile(join(outdir, "index.d.mts"), "utf8");
+assert(dtsBundle.includes("llms.txt"), "Package guide missing from index.d.mts");
 
 const prodBundle = await readFile(join(outdir, "index.mjs"), "utf8");
 const devBundle = await readFile(join(outdir, "index.dev.mjs"), "utf8");
 const debugProdBundle = await readFile(join(outdir, "debug.mjs"), "utf8");
 const debugDevBundle = await readFile(join(outdir, "debug.dev.mjs"), "utf8");
+
+assert(!prodBundle.includes("llms.txt"), "Package guide leaked into index.mjs");
 
 assert(
   !/process\.env|__DEV__|registerDevScope|captureStack|getDevRegistry/.test(prodBundle),
