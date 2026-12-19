@@ -1,9 +1,3 @@
-/**
- * Full usage guide and AI agent reference: `node_modules/@embra/disposable/llms.txt`.
- *
- * @packageDocumentation
- */
-
 export { AbstractScope, scope } from "./scope";
 export { scopeMap } from "./scope-map";
 export { scopeOne } from "./scope-one";
